@@ -315,11 +315,12 @@ export function updateTask(id, body) {
   return task;
 }
 
-// 定番の頻度を決める。body.timesPerWeek(1〜6)があれば「週◯回（曜日は決めない）」、なければ曜日指定。
+// 定番の頻度を決める。body.timesPerWeek(1〜50)があれば「週◯回（曜日は決めない）」、なければ曜日指定。
 function applyFrequency(task, body) {
   const times = Math.floor(Number(body.timesPerWeek) || 0);
+  if (times < 0) throw new Error('週の回数を入れてください');
   if (times >= 1) {
-    if (times > 6) throw new Error('週の回数は1〜6回で選んでください（毎日なら曜日を全部えらんでください）');
+    if (times > 50) throw new Error('週の回数は1〜50回で入れてください');
     task.timesPerWeek = times;
     task.days = [...ALL_DAYS]; // 古い版では「毎日」として出る
     return;

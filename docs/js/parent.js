@@ -96,8 +96,9 @@ function wireForm() {
 // 種類・くり返し方に合わせて、曜日・日付の欄を出し分ける。
 function updateScheduleFields() {
   const isSpot = document.getElementById('f-kind').value === 'spot';
-  const weekly = !isSpot && document.getElementById('f-freq').value !== '0';
+  const weekly = !isSpot && document.getElementById('f-freq').value === 'weekly';
   document.getElementById('freq-field').hidden = isSpot;
+  document.getElementById('times-row').hidden = !weekly;
   document.getElementById('freq-hint').hidden = !weekly;
   document.getElementById('days-field').hidden = isSpot || weekly;
   document.getElementById('date-field').hidden = !isSpot;
@@ -114,7 +115,9 @@ function handleSubmitTask() {
     kind,
   };
   if (kind === 'routine') {
-    body.timesPerWeek = Number(document.getElementById('f-freq').value) || 0;
+    body.timesPerWeek = document.getElementById('f-freq').value === 'weekly'
+      ? Math.floor(Number(document.getElementById('f-times').value) || 0) || -1 // 空欄はエラーにする
+      : 0;
     body.days = [...document.querySelectorAll('#f-days input:checked')].map((i) => Number(i.value));
   } else {
     body.date = document.getElementById('f-date').value;
@@ -144,7 +147,8 @@ function enterEditMode(task) {
   setIcon(task.icon || '📚');
   document.getElementById('f-points').value = task.points;
   document.getElementById('f-kind').value = task.kind;
-  document.getElementById('f-freq').value = String(task.timesPerWeek || 0);
+  document.getElementById('f-freq').value = task.timesPerWeek ? 'weekly' : 'days';
+  document.getElementById('f-times').value = task.timesPerWeek || 2;
   updateScheduleFields();
   const isSpot = task.kind === 'spot';
   if (isSpot) {
@@ -167,7 +171,8 @@ function exitEditMode() {
   setIcon('📚');
   document.getElementById('f-points').value = 10;
   document.getElementById('f-kind').value = 'routine';
-  document.getElementById('f-freq').value = '0';
+  document.getElementById('f-freq').value = 'days';
+  document.getElementById('f-times').value = 2;
   updateScheduleFields();
   document.querySelectorAll('#f-days input').forEach((input, i) => {
     input.checked = i >= 1 && i <= 5;

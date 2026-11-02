@@ -275,6 +275,9 @@ body {
   width: 100%; padding: 12px; border: 2px solid var(--line); border-radius: 12px;
   font-size: 16px; font-family: inherit; background: var(--card); color: var(--ink);
 }
+.field .times-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 700; }
+.field .times-row input { width: 90px; text-align: center; }
+.field .times-row[hidden] { display: none; }
 .field .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
 .field .hint[hidden] { display: none; }
 .days-pick { display: flex; gap: 6px; flex-wrap: wrap; }
