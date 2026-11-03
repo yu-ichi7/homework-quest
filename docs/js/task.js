@@ -69,7 +69,12 @@ function monthBlock(hist, y, m) {
 
   const title = document.createElement('div');
   title.className = 'hist-month-title';
-  title.textContent = `${y}年 ${m}月`;
+  // その月にやった回数を見出しの右に出す。
+  const prefix = `${y}-${String(m).padStart(2, '0')}-`;
+  const monthCount = Object.keys(countByDate)
+    .filter((d) => d.startsWith(prefix))
+    .reduce((sum, d) => sum + countByDate[d], 0);
+  title.innerHTML = `<span>${y}年 ${m}月</span><span class="hist-month-count${monthCount ? '' : ' zero'}">${monthCount}回</span>`;
   wrap.appendChild(title);
 
   const cal = document.createElement('div');
