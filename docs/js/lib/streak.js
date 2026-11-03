@@ -43,6 +43,20 @@ export function taskTotalCount(task, completions) {
   return completions.filter((c) => c.taskId === task.id).length;
 }
 
+// today と同じ月・同じ年に、そのタスクを何回やったか。
+export function taskPeriodCounts(task, completions, today = todayStr()) {
+  const month = today.slice(0, 7);
+  const year = today.slice(0, 4);
+  let monthCount = 0;
+  let yearCount = 0;
+  for (const c of completions) {
+    if (c.taskId !== task.id) continue;
+    if (c.date.startsWith(year)) yearCount += 1;
+    if (c.date.startsWith(month)) monthCount += 1;
+  }
+  return { monthCount, yearCount };
+}
+
 // 日付ごとの、そのタスクの completion 件数マップ { 'YYYY-MM-DD': 件数 }。
 export function taskCountByDate(task, completions) {
   const counts = {};

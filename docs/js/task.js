@@ -45,8 +45,10 @@ function render(hist) {
   document.title = `${task.title}の履歴 | お手伝いクエスト`;
 
   document.getElementById('s-streak').innerHTML = `${hist.streak}<span class="u">${hist.streakUnit || '日'}</span>`;
-  document.getElementById('s-total').textContent = hist.total;
+  document.getElementById('s-total').textContent = `${hist.total}回`;
   document.getElementById('s-target').textContent = `${hist.todayCount || 0}回`;
+  document.getElementById('s-month').textContent = `${hist.monthCount}回`;
+  document.getElementById('s-year').textContent = `${hist.yearCount}回`;
 
   const [ty, tm] = hist.today.split('-').map(Number);
   const container = document.getElementById('heatmaps');

@@ -11,7 +11,7 @@ import { canClaimToday, nextLoginStreak, computeLoginReward } from './lib/login.
 import { recomputeChild } from './lib/progress.js';
 import { expandForDay, withCompletionState } from './lib/taskExpand.js';
 import {
-  computeStreak, taskStreak, taskTotalCount, taskCountByDate, streakUnit,
+  computeStreak, taskStreak, taskTotalCount, taskCountByDate, streakUnit, taskPeriodCounts,
 } from './lib/streak.js';
 import { isWeekly, weekCount, ALL_DAYS } from './lib/weekly.js';
 import { todayStr, addDays } from './lib/dates.js';
@@ -380,6 +380,7 @@ export function getTaskHistory(taskId, today = todayStr()) {
     streak: taskStreak(task, data.completions, today),
     streakUnit: streakUnit(task),
     total: taskTotalCount(task, data.completions),
+    ...taskPeriodCounts(task, data.completions, today),
     todayCount: (taskCountByDate(task, data.completions)[today]) || 0,
     today,
   };
@@ -399,6 +400,7 @@ export function getTaskSummaries(today = todayStr()) {
       streak: taskStreak(task, data.completions, today),
       streakUnit: streakUnit(task),
       total: taskTotalCount(task, data.completions),
+      ...taskPeriodCounts(task, data.completions, today),
       lastDone: dates.length > 0 ? dates[dates.length - 1] : null,
     };
   });
