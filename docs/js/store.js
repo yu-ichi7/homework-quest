@@ -17,6 +17,9 @@ import { isWeekly, weekCount, ALL_DAYS } from './lib/weekly.js';
 import { todayStr, addDays } from './lib/dates.js';
 import { balance } from './lib/game.js';
 import {
+  SENT_KEEP, makeGift, giftSum, giftUrl, ikimonoBase,
+} from './lib/gift.js';
+import {
   planeStats, nextUpgradeCost, maxUpgradeLevel, isStageUnlocked,
 } from './lib/shooter.js';
 import {
@@ -51,6 +54,7 @@ function seed() {
     petAlbum: [],
     iceCream: { earned: 0, used: 0 },
     login: { ...DEFAULT_LOGIN_STATE },
+    ikimono: { sent: [] },
     config: DEFAULT_CONFIG,
   };
 }
@@ -191,6 +195,15 @@ function ensureShape(data) {
     changed = true;
   } else if (!data.rhythm.best || typeof data.rhythm.best !== 'object') {
     data.rhythm.best = {};
+    changed = true;
+  }
+
+  // いきものゲームへ おくった きろく(さいごの SENT_KEEP 件)。
+  if (!data.ikimono || typeof data.ikimono !== 'object') {
+    data.ikimono = { sent: [] };
+    changed = true;
+  } else if (!Array.isArray(data.ikimono.sent)) {
+    data.ikimono.sent = [];
     changed = true;
   }
 
@@ -839,6 +852,55 @@ export function finishRhythmRun({ songIndex = 0, score = 0, fullCombo = false } 
   };
 }
 
+// ---- いきものゲームへ おくる ----
+// コインを 1コイン＝1ほし で 両替して、しるし付きの リンクで いきものゲームを 開く。
+// 受け取りは いきものゲーム側で、同じ id は 2回 足さない(だから「もう いちど ひらく」は 何度 おしても 安全)。
+
+export const IKIMONO_MIN = 10;
+export const IKIMONO_MAX = 1000;
+export const IKIMONO_STEP = 10;
+
+function ikimonoBaseHere() {
+  return ikimonoBase(globalThis.location?.hostname || '');
+}
+
+export function getIkimonoView() {
+  const data = load();
+  const base = ikimonoBaseHere();
+  const sent = [...data.ikimono.sent].reverse().map((s) => ({
+    id: s.id,
+    amount: s.amount,
+    at: s.at,
+    url: giftUrl(base, { id: s.id, amount: s.amount, sum: giftSum(s.amount, s.id) }),
+  }));
+  return {
+    coins: balance(data.game),
+    min: IKIMONO_MIN,
+    max: IKIMONO_MAX,
+    step: IKIMONO_STEP,
+    sent,
+    openUrl: base,
+  };
+}
+
+// コインを へらして 記録する。足りなければ なにも 変えない。
+export function sendToIkimono(amount) {
+  const n = Number(amount);
+  if (!Number.isInteger(n) || n < IKIMONO_MIN || n > IKIMONO_MAX || n % IKIMONO_STEP !== 0) {
+    return { ok: false, reason: 'bad-amount' };
+  }
+  const data = load();
+  if (balance(data.game) < n) return { ok: false, reason: 'not-enough' };
+  const gift = makeGift(n);
+  data.game.coinsSpent = (data.game.coinsSpent || 0) + n;
+  data.ikimono.sent.push({ id: gift.id, amount: gift.amount, at: new Date().toISOString() });
+  if (data.ikimono.sent.length > SENT_KEEP) {
+    data.ikimono.sent = data.ikimono.sent.slice(-SENT_KEEP);
+  }
+  save(data);
+  return { ok: true, url: giftUrl(ikimonoBaseHere(), gift), gift };
+}
+
 // ---- デイリーボーナス ----
 
 export function getLoginBonusView() {
@@ -956,6 +1018,7 @@ export function importData(obj) {
     pet: obj.pet ?? null,
     petAlbum: Array.isArray(obj.petAlbum) ? obj.petAlbum : [],
     iceCream: obj.iceCream && typeof obj.iceCream === 'object' ? obj.iceCream : { earned: 0, used: 0 },
+    ikimono: obj.ikimono,
     config: obj.config && Array.isArray(obj.config.levels) ? obj.config : DEFAULT_CONFIG,
   };
   const { data } = ensureShape(base);

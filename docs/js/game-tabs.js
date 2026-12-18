@@ -9,6 +9,7 @@ function activate(tab) {
   document.getElementById('tab-shooterdx').hidden = tab !== 'shooterdx';
   document.getElementById('tab-rhythm').hidden = tab !== 'rhythm';
   document.getElementById('tab-pet').hidden = tab !== 'pet';
+  document.getElementById('tab-ikimono').hidden = tab !== 'ikimono';
   document.dispatchEvent(new CustomEvent('game-tab-changed', { detail: { tab } }));
 }
 

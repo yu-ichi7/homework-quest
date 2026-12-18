@@ -40,6 +40,10 @@
         <span class="menu-card-icon">🌠</span>
         <span class="menu-card-label">シューティング<br>DX</span>
       </button>
+      <button class="menu-card" data-tab="ikimono">
+        <span class="menu-card-icon">🦉</span>
+        <span class="menu-card-label">いきもの</span>
+      </button>
     </div>
 
     <div id="tab-rhythm" class="game-tab" hidden>
@@ -192,6 +196,42 @@
         <div id="pet-album"></div>
       </section>
     </div>
+
+    <div id="tab-ikimono" class="game-tab" hidden>
+      <button class="back-to-menu" data-back>← ゲームメニュー</button>
+      <section class="panel">
+        <div class="coin-row">
+          <div class="coin-badge"><span class="emoji">🪙</span><span id="ikimono-coin">-</span></div>
+          <div class="area-name">🦉 いきものゲーム</div>
+        </div>
+        <p class="level-sub">コインを「ほし」に かえて、いきものゲームに おくれるよ（1コイン ＝ ほし 1こ）</p>
+      </section>
+
+      <section class="panel">
+        <h2>ほしに かえて おくる</h2>
+        <div class="ram-picker">
+          <div class="ram-info">
+            <div class="name">🪙 <span id="ikimono-amount">10</span> ＝ ⭐ <span id="ikimono-amount-star">10</span>こ</div>
+            <div class="sub">10まい から 1000まい まで（10まい ずつ）</div>
+          </div>
+          <div class="stepper">
+            <button class="btn small secondary" id="ikimono-minus" type="button">−</button>
+            <button class="btn small secondary" id="ikimono-plus" type="button">＋</button>
+          </div>
+        </div>
+        <button class="btn" id="ikimono-send-btn" style="width:100%; margin-top:12px">ほしに かえて おくる</button>
+        <p class="play-hint">おくると、いきものゲームが ひらいて、ほしが とどくよ。<br>
+          おくった コインは もとに もどせないよ。</p>
+        <p id="ikimono-msg" class="level-sub"></p>
+        <p class="play-hint"><a id="ikimono-open-link" href="#">いきものゲームを ひらく（おくらない）</a></p>
+      </section>
+
+      <section class="panel">
+        <h2>さいきん おくった もの</h2>
+        <p class="level-sub">ひらけなかった ときは「もう いちど ひらく」を おしてね。ほしは 1回ぶんしか ふえないよ。</p>
+        <div id="ikimono-sent"></div>
+      </section>
+    </div>
   </main>
 
   <div class="game-overlay" id="game-overlay" hidden>
@@ -264,6 +304,7 @@
   <script type="module" src="./js/shooterDx.js"></script>
   <script type="module" src="./js/rhythm.js"></script>
   <script type="module" src="./js/pet.js"></script>
+  <script type="module" src="./js/ikimono.js"></script>
   <script type="module" src="./js/game-tabs.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

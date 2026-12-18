@@ -560,6 +560,12 @@ body {
   font-size: 13px; padding: 4px 0 12px; cursor: pointer; font-family: inherit;
 }
 
+/* いきもの(いきものゲームへ おくる) */
+#ikimono-sent .task-row .name { font-size: 15px; }
+#ikimono-sent .task-row .btn { white-space: nowrap; }
+#ikimono-open-link { color: var(--accent); font-weight: 700; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
 /* ペット育成 */
 #pet-canvas {
   width: 160px; height: 160px; image-rendering: pixelated; border-radius: 6px;
