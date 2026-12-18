@@ -12,7 +12,10 @@
 </head>
 <body>
   <header class="app-header">
-    <h1><span class="emoji">🏅</span>お手伝いクエスト</h1>
+    <div class="head-row">
+      <h1><span class="emoji">🏅</span>お手伝いクエスト</h1>
+      <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
+    </div>
     <nav>
       <a href="./index.html" class="active">今日</a>
       <a href="./record.html">記録</a>
@@ -21,27 +24,29 @@
     </nav>
   </header>
   <main class="app-main">
-    <div class="owner-banner" id="owner"></div>
-
-    <section class="panel login-bonus" id="login-panel">
-      <div class="login-head">
-        <div class="login-title">🎁 デイリーボーナス</div>
-        <div class="login-streak" id="login-streak">🔥0日目</div>
+    <!-- だれのページか・レベル・デイリーボーナスの連続日数を1枚にまとめる -->
+    <section class="panel hero" id="level-panel">
+      <div class="hero-top">
+        <div class="owner-banner" id="owner"></div>
+        <div class="login-streak" id="login-streak" title="デイリーボーナスの連続日数">🔥0日</div>
       </div>
-      <button class="gift-box" id="login-claim-btn">🎁</button>
-      <p class="level-sub" id="login-msg">タップして受け取ろう！</p>
-    </section>
-
-    <section class="panel" id="level-panel">
       <div class="level-head">
-        <div class="level-badge"><span class="num" id="lv-num">-</span><span class="lv">レベル</span></div>
-        <div>
+        <div class="level-badge"><span class="lv">Lv</span><span class="num" id="lv-num">-</span></div>
+        <div class="level-text">
           <div class="level-name" id="lv-name">-</div>
+          <div class="xpbar"><span id="xp-fill" style="width:0%"></span></div>
           <div class="level-sub" id="lv-sub">-</div>
         </div>
       </div>
-      <div class="xpbar"><span id="xp-fill" style="width:0%"></span></div>
-      <div class="badges" id="badges"></div>
+    </section>
+
+    <!-- まだ受け取っていない日だけ出す。受け取ったら消える -->
+    <section class="panel login-bonus" id="login-panel" hidden>
+      <button class="gift-box" id="login-claim-btn" aria-label="デイリーボーナスを受け取る">🎁</button>
+      <div class="login-text">
+        <div class="login-title">デイリーボーナス</div>
+        <p class="level-sub" id="login-msg">タップして受け取ろう！</p>
+      </div>
     </section>
 
     <section class="panel" id="task-panel">
@@ -69,6 +74,7 @@
   </div>
 
   <script type="module" src="./js/today.js"></script>
+  <script type="module" src="./js/head-coin.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>

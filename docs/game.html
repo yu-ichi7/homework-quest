@@ -12,7 +12,10 @@
 </head>
 <body>
   <header class="app-header">
-    <h1><span class="emoji">🎮</span>ゲーム</h1>
+    <div class="head-row">
+      <h1><span class="emoji">🎮</span>ゲーム</h1>
+      <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
+    </div>
     <nav>
       <a href="./index.html">今日</a>
       <a href="./record.html">記録</a>
@@ -26,19 +29,22 @@
       <button class="menu-card" data-tab="shooter">
         <span class="menu-card-icon">🚀</span>
         <span class="menu-card-label">シューティング</span>
+        <span class="menu-card-info" data-info="shooter"></span>
+      </button>
+      <button class="menu-card" data-tab="shooterdx">
+        <span class="menu-card-icon">🌠</span>
+        <span class="menu-card-label">シューティングDX</span>
+        <span class="menu-card-info" data-info="shooterdx"></span>
       </button>
       <button class="menu-card" data-tab="rhythm">
         <span class="menu-card-icon">🎵</span>
         <span class="menu-card-label">リズム</span>
-      </button>
-      <!-- 3列の並びの2段目・左はし＝シューティングのすぐ下に来る -->
-      <button class="menu-card" data-tab="shooterdx">
-        <span class="menu-card-icon">🌠</span>
-        <span class="menu-card-label">シューティング<br>DX</span>
+        <span class="menu-card-info" data-info="rhythm"></span>
       </button>
       <button class="menu-card" data-tab="ikimono">
         <span class="menu-card-icon">🦉</span>
         <span class="menu-card-label">いきもの</span>
+        <span class="menu-card-info" data-info="ikimono"></span>
       </button>
     </div>
 
@@ -257,6 +263,7 @@
   <script type="module" src="./js/rhythm.js"></script>
   <script type="module" src="./js/ikimono.js"></script>
   <script type="module" src="./js/game-tabs.js"></script>
+  <script type="module" src="./js/head-coin.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>

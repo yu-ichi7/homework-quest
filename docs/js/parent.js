@@ -91,6 +91,21 @@ function wireForm() {
   document.getElementById('f-freq').onchange = updateScheduleFields;
   document.getElementById('f-add').onclick = handleSubmitTask;
   document.getElementById('f-cancel').onclick = exitEditMode;
+  document.getElementById('open-form').onclick = () => { exitEditMode(); openForm(); };
+}
+
+// 入力欄は ふだんは しまっておき、「＋ タスクを追加」か ✏️ で開く。
+function openForm() {
+  document.getElementById('task-form').hidden = false;
+  document.getElementById('open-form').hidden = true;
+  document.getElementById('f-msg').textContent = '';
+  document.getElementById('list-msg').textContent = '';
+  document.getElementById('task-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeForm() {
+  document.getElementById('task-form').hidden = true;
+  document.getElementById('open-form').hidden = false;
 }
 
 // 種類・くり返し方に合わせて、曜日・日付の欄を出し分ける。
@@ -124,15 +139,12 @@ function handleSubmitTask() {
   }
   const msg = document.getElementById('f-msg');
   try {
-    if (state.editingId) {
-      updateTask(state.editingId, body);
-      msg.textContent = '✅ 更新しました';
-    } else {
-      addTask(body);
-      msg.textContent = '✅ 追加しました';
-    }
+    const done = state.editingId ? '更新しました' : '追加しました';
+    if (state.editingId) updateTask(state.editingId, body);
+    else addTask(body);
     exitEditMode();
     load();
+    document.getElementById('list-msg').textContent = `✅ 「${body.title.trim()}」を${done}`;
   } catch (err) {
     msg.textContent = '⚠️ ' + err.message;
   }
@@ -142,7 +154,7 @@ function enterEditMode(task) {
   state.editingId = task.id;
   document.getElementById('f-heading').textContent = 'タスクを編集';
   document.getElementById('f-add').textContent = '更新する';
-  document.getElementById('f-cancel').hidden = false;
+  openForm();
   document.getElementById('f-title').value = task.title;
   setIcon(task.icon || '📚');
   document.getElementById('f-points').value = task.points;
@@ -159,14 +171,13 @@ function enterEditMode(task) {
       input.checked = days.includes(Number(input.value));
     });
   }
-  document.getElementById('f-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function exitEditMode() {
   state.editingId = null;
   document.getElementById('f-heading').textContent = 'タスクを追加';
   document.getElementById('f-add').textContent = '追加する';
-  document.getElementById('f-cancel').hidden = true;
+  closeForm();
   document.getElementById('f-title').value = '';
   setIcon('📚');
   document.getElementById('f-points').value = 10;
@@ -239,8 +250,8 @@ function renderChildEdit() {
     const row = document.createElement('div');
     row.className = 'task-row';
     row.innerHTML = `
-      <input class="name-in" value="${c.name}" style="flex:2" />
-      <input class="color-in" type="color" value="${c.color}" style="flex:0 0 48px; padding:2px; height:44px" />`;
+      <input class="name-in" value="${c.name}" aria-label="名前" />
+      <input class="color-in" type="color" value="${c.color}" aria-label="テーマカラー" />`;
     const save = document.createElement('button');
     save.className = 'btn small';
     save.textContent = '保存';

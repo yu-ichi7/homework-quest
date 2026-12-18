@@ -12,7 +12,10 @@
 </head>
 <body>
   <header class="app-header">
-    <h1><a href="#" id="back-link" class="back">←</a> <span class="emoji" id="t-icon">📈</span><span id="t-name">タスクの履歴</span></h1>
+    <div class="head-row">
+      <h1><a href="#" id="back-link" class="back">←</a> <span class="emoji" id="t-icon">📈</span><span id="t-name">タスクの履歴</span></h1>
+      <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
+    </div>
     <nav>
       <a href="./index.html">今日</a>
       <a href="./record.html">記録</a>
@@ -40,6 +43,7 @@
   </main>
 
   <script type="module" src="./js/task.js"></script>
+  <script type="module" src="./js/head-coin.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>

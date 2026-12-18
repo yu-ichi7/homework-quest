@@ -1,5 +1,5 @@
 import {
-  getChildren, getStats, getIceCream, useIceCream, getTaskSummaries, WEEKDAY_JP,
+  getChildren, getConfig, getStats, getIceCream, useIceCream, getTaskSummaries, WEEKDAY_JP,
 } from './store.js';
 import { flameTier } from './lib/streak.js';
 
@@ -17,10 +17,31 @@ function refresh() {
   document.getElementById('s-streak').innerHTML = `${stats.streak}<span class="u">日</span>`;
   document.getElementById('s-week').textContent = `${stats.thisWeek.count}`;
   document.getElementById('s-month').textContent = `${stats.month.points}`;
+  renderBadges();
   renderBars(stats.last7);
   renderCalendar(stats);
   renderTaskSummaries();
   renderIceCream();
+}
+
+// ---- バッジ（とったものを先に。まだのものは条件だけ見せる） ----
+
+function renderBadges() {
+  const child = state.children.find((c) => c.id === state.selectedId);
+  const all = getConfig().badges || [];
+  const earned = all.filter((b) => child?.badges?.includes(b.id));
+  const locked = all.filter((b) => !child?.badges?.includes(b.id));
+  document.getElementById('badge-title').textContent = `バッジ（${earned.length}/${all.length}）`;
+  const el = document.getElementById('badges');
+  el.innerHTML = '';
+  for (const b of [...earned, ...locked]) {
+    const got = earned.includes(b);
+    const chip = document.createElement('span');
+    chip.className = 'badge-chip' + (got ? '' : ' locked');
+    chip.innerHTML = `<span>${b.icon}</span>${got ? b.name : '？？？'}`;
+    chip.title = got ? b.desc : `条件: ${b.desc}`;
+    el.appendChild(chip);
+  }
 }
 
 // ---- タスクごとの記録（タップで各タスクの履歴ページへ） ----

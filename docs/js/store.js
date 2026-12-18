@@ -204,6 +204,8 @@ function load() {
 
 function save(data) {
   localStorage.setItem(KEY, JSON.stringify(data));
+  // ヘッダーのコイン表示（head-coin.js）に知らせる。テスト（node）では document が無い。
+  globalThis.document?.dispatchEvent?.(new CustomEvent('hq-saved'));
 }
 
 // ---- children ----

@@ -12,7 +12,10 @@
 </head>
 <body>
   <header class="app-header">
-    <h1><span class="emoji">📅</span>記録</h1>
+    <div class="head-row">
+      <h1><span class="emoji">📅</span>記録</h1>
+      <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
+    </div>
     <nav>
       <a href="./index.html">今日</a>
       <a href="./record.html" class="active">記録</a>
@@ -28,6 +31,11 @@
         <div class="stat"><div class="n" id="s-week">-</div><div class="l">今週の達成</div></div>
         <div class="stat"><div class="n" id="s-month">-</div><div class="l">今月のポイント</div></div>
       </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="badge-title">バッジ</h2>
+      <div class="badges" id="badges"></div>
     </section>
 
     <section class="panel">
@@ -55,6 +63,7 @@
   </main>
 
   <script type="module" src="./js/record.js"></script>
+  <script type="module" src="./js/head-coin.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>

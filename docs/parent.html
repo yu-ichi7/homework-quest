@@ -12,7 +12,10 @@
 </head>
 <body>
   <header class="app-header">
-    <h1><span class="emoji">⚙️</span>設定</h1>
+    <div class="head-row">
+      <h1><span class="emoji">⚙️</span>設定</h1>
+      <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
+    </div>
     <nav>
       <a href="./index.html">今日</a>
       <a href="./record.html">記録</a>
@@ -21,7 +24,12 @@
     </nav>
   </header>
   <main class="app-main">
-    <section class="panel">
+    <div class="add-bar">
+      <button class="btn add-task-btn" id="open-form">＋ タスクを追加</button>
+      <p id="list-msg" class="level-sub" role="status"></p>
+    </div>
+
+    <section class="panel task-form" id="task-form" hidden>
       <h2 id="f-heading">タスクを追加</h2>
       <div class="field">
         <label>タスク名</label>
@@ -70,7 +78,7 @@
       </div>
       <div class="row">
         <button class="btn" id="f-add">追加する</button>
-        <button class="btn secondary" id="f-cancel" hidden>編集をやめる</button>
+        <button class="btn secondary" id="f-cancel">やめる</button>
       </div>
       <p id="f-msg" class="level-sub"></p>
     </section>
@@ -96,9 +104,9 @@
         記録はこの端末の中に保存されています。端末を変えるときや、
         念のための保存に「書き出し」を使ってください。
       </p>
-      <div class="row">
-        <button class="btn" id="backup-export">書き出し（保存）</button>
-        <button class="btn" id="backup-import">読み込み（復元）</button>
+      <div class="btn-stack">
+        <button class="btn" id="backup-export">📤 書き出し（保存）</button>
+        <button class="btn secondary" id="backup-import">📥 読み込み（復元）</button>
       </div>
       <input type="file" id="backup-file" accept="application/json,.json" hidden />
       <p id="backup-msg" class="level-sub"></p>
@@ -106,6 +114,7 @@
   </main>
 
   <script type="module" src="./js/parent.js"></script>
+  <script type="module" src="./js/head-coin.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>

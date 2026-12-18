@@ -52,20 +52,16 @@ function formatDayLabel(dateStr) {
 
 // ---- デイリーボーナス ----
 
+// まだ受け取っていない日だけ、タスクの上に出す。受け取ったら消して、
+// 連続日数はレベルの欄の右上（🔥◯日）だけに残す。
 function renderLoginBonus() {
   const view = getLoginBonusView();
-  document.getElementById('login-streak').textContent = `🔥${view.streak}日目`;
-  const panel = document.getElementById('login-panel');
-  const btn = document.getElementById('login-claim-btn');
-  const msg = document.getElementById('login-msg');
-  btn.hidden = !view.claimable;
-  panel.classList.toggle('claimable', view.claimable);
-  msg.classList.toggle('claimable', view.claimable);
-  if (view.claimable) {
-    msg.textContent = '🎁 タップして受け取ろう！';
-  } else {
-    msg.textContent = '今日はもう受け取ったよ。また明日！';
-  }
+  document.getElementById('login-streak').textContent = `🔥${view.streak}日`;
+  document.getElementById('login-panel').hidden = !view.claimable;
+  document.getElementById('login-claim-btn').disabled = false;
+  document.getElementById('login-msg').textContent = view.streak > 1
+    ? `タップして受け取ろう！ 🔥${view.streak}日目`
+    : 'タップして受け取ろう！';
 }
 
 let claimingLoginBonus = false;
@@ -113,17 +109,7 @@ function renderLevel() {
     : `あと ${prog.xpForNext} ポイントで レベル${prog.level + 1}`;
   document.getElementById('xp-fill').style.width = `${Math.round(prog.ratio * 100)}%`;
   document.querySelector('.level-badge').style.background = child.color;
-
-  const badgesEl = document.getElementById('badges');
-  badgesEl.innerHTML = '';
-  for (const b of state.config.badges) {
-    const earned = child.badges.includes(b.id);
-    const chip = document.createElement('span');
-    chip.className = 'badge-chip' + (earned ? '' : ' locked');
-    chip.innerHTML = `<span>${b.icon}</span>${earned ? b.name : '？？？'}`;
-    chip.title = earned ? b.desc : `条件: ${b.desc}`;
-    badgesEl.appendChild(chip);
-  }
+  // バッジは「記録」のページで見る。
 }
 
 function refresh() {
