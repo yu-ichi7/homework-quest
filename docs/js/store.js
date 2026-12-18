@@ -13,7 +13,7 @@ import { expandForDay, withCompletionState } from './lib/taskExpand.js';
 import {
   computeStreak, taskStreak, taskTotalCount, taskCountByDate, streakUnit, taskPeriodCounts,
 } from './lib/streak.js';
-import { isWeekly, weekCount, ALL_DAYS } from './lib/weekly.js';
+import { isWeekly, weekCount, weekStart, ALL_DAYS } from './lib/weekly.js';
 import { todayStr, addDays } from './lib/dates.js';
 import { balance } from './lib/game.js';
 import {
@@ -800,6 +800,13 @@ export function claimLoginBonus() {
   return { ok: true, streak, reward, longestStreak: data.login.longestStreak };
 }
 
+// ---- コイン ----
+
+// いま使える コインの のこり(ヘッダーに いつも 出す)。
+export function getCoinBalance() {
+  return balance(load().game);
+}
+
 // ---- アイスクリームバッジ ----
 
 export function getIceCream() {
@@ -845,6 +852,10 @@ export function getStats(childId, today = todayStr()) {
     { count: 0, points: 0 },
   );
 
+  // 今週(日曜から今日まで)。「週◯回」のタスクと同じ数え方。
+  const from = weekStart(today);
+  const thisWeek = { count: mine.filter((c) => c.date >= from && c.date <= today).length };
+
   const month = today.slice(0, 7); // YYYY-MM
   const monthItems = mine.filter((c) => c.date.startsWith(month));
   const monthAgg = {
@@ -860,7 +871,7 @@ export function getStats(childId, today = todayStr()) {
     byDate[c.date].points += c.points || 0;
   }
 
-  return { childId, today, streak, last7, week, month: monthAgg, byDate };
+  return { childId, today, streak, last7, week, thisWeek, month: monthAgg, byDate };
 }
 
 // ---- バックアップ ----
@@ -875,18 +886,12 @@ export function importData(obj) {
   if (!Array.isArray(obj.children) || !Array.isArray(obj.tasks) || !Array.isArray(obj.completions)) {
     throw new Error('バックアップファイルではないようです');
   }
+  // 中身は まるごと 引きつぐ(シューティングDX・リズム・デイリーボーナス・いきもの、
+  // なくした ペットの 古い データも)。足りない 欄は ensureShape が 足す。
   const base = {
+    ...obj,
     version: DATA_VERSION,
-    children: obj.children,
-    tasks: obj.tasks,
-    completions: obj.completions,
-    game: obj.game,
-    shooter: obj.shooter,
-    // ペットは なくしたが、前の バックアップの 中身は 消さずに 持って おく
-    pet: obj.pet ?? null,
-    petAlbum: Array.isArray(obj.petAlbum) ? obj.petAlbum : [],
     iceCream: obj.iceCream && typeof obj.iceCream === 'object' ? obj.iceCream : { earned: 0, used: 0 },
-    ikimono: obj.ikimono,
     config: obj.config && Array.isArray(obj.config.levels) ? obj.config : DEFAULT_CONFIG,
   };
   const { data } = ensureShape(base);

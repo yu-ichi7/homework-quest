@@ -15,7 +15,7 @@ function init() {
 function refresh() {
   const stats = getStats(state.selectedId);
   document.getElementById('s-streak').innerHTML = `${stats.streak}<span class="u">日</span>`;
-  document.getElementById('s-week').textContent = `${stats.week.count}`;
+  document.getElementById('s-week').textContent = `${stats.thisWeek.count}`;
   document.getElementById('s-month').textContent = `${stats.month.points}`;
   renderBars(stats.last7);
   renderCalendar(stats);
