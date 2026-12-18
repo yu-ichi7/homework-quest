@@ -566,13 +566,6 @@ body {
 #ikimono-open-link { color: var(--accent); font-weight: 700; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
-/* ペット育成 */
-#pet-canvas {
-  width: 160px; height: 160px; image-rendering: pixelated; border-radius: 6px;
-}
-#pet-picker .task-row .sprite-icon,
-#pet-album .task-row .sprite-icon { margin-right: 2px; }
-
 /* バトル */
 .battle-modal { max-width: 380px; }
 #battle-monster-canvas {

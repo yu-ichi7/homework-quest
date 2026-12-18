@@ -390,25 +390,6 @@ export const DEFAULT_SHOOTER_DX = {
   },
 };
 
-// ペット育成（たまごっち系）の既定パラメータ。
-// お腹・仲良し度は 1日4回（朝6時・昼12時・午後3時・夕方6時）に少しずつ減る。
-export const DEFAULT_PET = {
-  feedCost: 8,                                  // ごはん1回のコイン
-  treatCost: 15,                                // ごちそう1回のコイン
-  treatEffect: { hunger: 50, happiness: 30, care: 2 }, // ごちそうの回復量とお世話カウント
-  cleanCost: 3,                                 // おそうじ1回のコイン
-  checkpoints: [6, 12, 15, 18],                 // 減衰が起きる時刻（時）
-  decayPerCheckpoint: { hunger: 8, happiness: 3 }, // 1チェックポイントごとの減り
-  neglectThreshold: 30,                         // これ未満なら「放置」チェックポイント
-  growthToEvolve: [40, 70],                     // stage0→1, stage1→2 に必要な成長ポイント
-  // アクションごとの成長ポイント。満腹（Full）でも餌はあげられるが伸びは小さい。
-  growthPerAction: { feed: 3, feedFull: 1, treat: 8, treatFull: 3, play: 2, clean: 1 },
-  formNeglectLimit: 5,                          // 放置チェックポイントがこれ以下なら「元気」
-  poopPerDay: 1,                                // 1日（朝6時）ごとに増えるうんちの数
-  maxPoop: 5,                                   // うんちの上限
-  poopHappinessPenalty: 1,                      // うんち1つあたり、仲良し度の減りが増える量
-};
-
 export const DEFAULT_GAME_STATE = {
   coinsEarned: 0,
   coinsSpent: 0,
@@ -542,7 +523,6 @@ export const DEFAULT_CONFIG = {
   shooter: DEFAULT_SHOOTER,
   shooterDx: DEFAULT_SHOOTER_DX,
   rhythm: DEFAULT_RHYTHM,
-  pet: DEFAULT_PET,
   loginBonus: DEFAULT_LOGIN_BONUS,
   iceCreamStreak: 10, // このタスクが何連続に達するごとにアイスクリームバッジ1個
   levels: [

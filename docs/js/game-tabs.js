@@ -1,6 +1,6 @@
-// ゲーム画面の入口メニュー（シューティング／ペット）と、その中の画面切り替え。
+// ゲーム画面の入口メニュー（シューティング／リズム／いきもの）と、その中の画面切り替え。
 // タブ変更を CustomEvent('game-tab-changed') で通知し、
-// 各モジュール（shooter.js / pet.js）はこれを見て requestAnimationFrame ループを
+// 各モジュール（shooter.js / rhythm.js）はこれを見て requestAnimationFrame ループを
 // 開始/停止する（非表示タブでの無駄な描画やゲーム進行を防ぐ）。
 
 function activate(tab) {
@@ -8,7 +8,6 @@ function activate(tab) {
   document.getElementById('tab-shooter').hidden = tab !== 'shooter';
   document.getElementById('tab-shooterdx').hidden = tab !== 'shooterdx';
   document.getElementById('tab-rhythm').hidden = tab !== 'rhythm';
-  document.getElementById('tab-pet').hidden = tab !== 'pet';
   document.getElementById('tab-ikimono').hidden = tab !== 'ikimono';
   document.dispatchEvent(new CustomEvent('game-tab-changed', { detail: { tab } }));
 }
@@ -20,5 +19,5 @@ for (const btn of document.querySelectorAll('[data-back]')) {
   btn.onclick = () => activate('menu');
 }
 
-// 初期表示はメニュー（シューティング／ペットをタップして入る）。
+// 初期表示はメニュー（シューティング／リズム／いきものをタップして入る）。
 activate('menu');

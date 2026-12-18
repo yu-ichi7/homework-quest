@@ -1,5 +1,5 @@
 // ゲーム共通の純粋ロジック（コイン残高・ドット絵）。localStorage やDOMには触れない。
-// シューティング（lib/shooter.js）とペット（lib/pet.js）の両方から使う。
+// シューティング（lib/shooter.js）などから使う。
 
 // ---- コイン残高 ----
 
@@ -10,7 +10,7 @@ export function balance(game) {
 // ---- レトロドット・スプライト ----
 // '.' は透明。その他の文字は PALETTE の色。各行は同じ幅にすること。
 
-// pet.js / shooter.js のスプライトもこのパレットを共用する。
+// shooter.js のスプライトもこのパレットを共用する。
 export const PALETTE = {
   k: '#2b2b2b', h: '#7a4a24', s: '#f1c9a5', b: '#3b6fe0',
   y: '#d9a441', n: '#8a5a2b', '0': '#f5e08a', r: '#e0483b',

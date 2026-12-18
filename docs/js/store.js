@@ -22,9 +22,6 @@ import {
 import {
   planeStats, nextUpgradeCost, maxUpgradeLevel, isStageUnlocked,
 } from './lib/shooter.js';
-import {
-  createPet, applyDecay, feed, treat, play, checkEvolution, cleanPoop, SPECIES,
-} from './lib/pet.js';
 
 export const WEEKDAY_JP = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -50,8 +47,6 @@ function seed() {
     },
     shooterDx: { ...DEFAULT_SHOOTER_DX_STATE, upgrades: { ...DEFAULT_SHOOTER_DX_STATE.upgrades } },
     rhythm: { ...DEFAULT_RHYTHM_STATE, best: {} },
-    pet: null,
-    petAlbum: [],
     iceCream: { earned: 0, used: 0 },
     login: { ...DEFAULT_LOGIN_STATE },
     ikimono: { sent: [] },
@@ -59,7 +54,7 @@ function seed() {
   };
 }
 
-// 旧バージョンのデータに、ゲーム・ペット欄を後付けする（非破壊マイグレーション）。
+// 旧バージョンのデータに、ゲーム欄などを後付けする（非破壊マイグレーション）。
 function ensureShape(data) {
   let changed = false;
   if (!data.config) { data.config = DEFAULT_CONFIG; changed = true; }
@@ -126,20 +121,6 @@ function ensureShape(data) {
     }
     if (data.shooter.cleared === undefined) { data.shooter.cleared = 0; changed = true; }
   }
-  if (!data.config.pet) { data.config.pet = DEFAULT_CONFIG.pet; changed = true; }
-  else {
-    for (const [k, v] of Object.entries(DEFAULT_CONFIG.pet)) {
-      if (data.config.pet[k] === undefined) { data.config.pet[k] = v; changed = true; }
-    }
-    // ごはんの旧価格（5）は新価格へ引き上げる（一度きりのマイグレーション）。
-    if (data.config.pet.feedCost === 5) { data.config.pet.feedCost = DEFAULT_CONFIG.pet.feedCost; changed = true; }
-    // お腹の減りが旧設定（4）なら新しい速さへ（成長ポイント制に合わせた調整）。
-    if (data.config.pet.decayPerCheckpoint?.hunger === 4) {
-      data.config.pet.decayPerCheckpoint.hunger = DEFAULT_CONFIG.pet.decayPerCheckpoint.hunger;
-      changed = true;
-    }
-  }
-
   if (!data.game) {
     // これまでの達成ぶんを、初期コインとして引き継ぐ。
     const earned = (data.completions || []).reduce((s, c) => s + (c.points || 0), 0);
@@ -151,15 +132,6 @@ function ensureShape(data) {
     }
   }
 
-  if (data.pet === undefined) { data.pet = null; changed = true; }
-  if (data.pet && data.pet.poopCount === undefined) { data.pet.poopCount = 0; changed = true; }
-  // 旧「お世話回数」から成長ポイントへ移行（1回のお世話 ≒ 成長3）。
-  if (data.pet && data.pet.growth === undefined) {
-    data.pet.growth = (data.pet.careCount || 0) * 3;
-    delete data.pet.careCount;
-    changed = true;
-  }
-  if (!Array.isArray(data.petAlbum)) { data.petAlbum = []; changed = true; }
   if (!data.iceCream || typeof data.iceCream !== 'object') { data.iceCream = { earned: 0, used: 0 }; changed = true; }
   if (data.config.iceCreamStreak === undefined) { data.config.iceCreamStreak = DEFAULT_CONFIG.iceCreamStreak; changed = true; }
 
@@ -211,26 +183,14 @@ function ensureShape(data) {
   return { data, changed };
 }
 
-// 前回読み込み以降に過ぎた時刻チェックポイントぶん、ペットの状態を減衰させる。
-function tickPet(data, now) {
-  if (!data.pet) return false;
-  const before = data.pet;
-  const after = applyDecay(before, now, data.config.pet);
-  if (after === before) return false;
-  data.pet = after;
-  return true;
-}
-
 function load() {
-  const now = new Date();
   try {
     const text = localStorage.getItem(KEY);
     if (text) {
       const parsed = JSON.parse(text);
       if (parsed && Array.isArray(parsed.children)) {
         const { data, changed } = ensureShape(parsed);
-        const ticked = tickPet(data, now);
-        if (changed || ticked) save(data);
+        if (changed) save(data);
         return data;
       }
     }
@@ -693,99 +653,6 @@ export function buyUpgrade(kind) {
   return { ok: true, cost, kind, level: level + 1 };
 }
 
-// ---- ペット（育成） ----
-
-export function getPetView() {
-  const data = load();
-  return {
-    balance: balance(data.game),
-    pet: data.pet,
-    album: data.petAlbum,
-    species: SPECIES,
-    feedCost: data.config.pet.feedCost,
-    treatCost: data.config.pet.treatCost,
-    cleanCost: data.config.pet.cleanCost,
-    growthToEvolve: data.config.pet.growthToEvolve,
-  };
-}
-
-export function adoptPet(speciesId) {
-  const data = load();
-  if (data.pet) throw new Error('すでにペットを育てています');
-  if (!SPECIES.some((s) => s.id === speciesId)) throw new Error('species not found');
-  data.pet = createPet(speciesId);
-  save(data);
-  return data.pet;
-}
-
-// ごはん。満腹でもあげられる（成長は小さくなる）＝たくさんあげるほど早く育つ。
-export function feedPet() {
-  const data = load();
-  if (!data.pet) return { ok: false, reason: 'no-pet' };
-  const cost = data.config.pet.feedCost;
-  if (balance(data.game) < cost) return { ok: false, reason: 'not-enough', cost };
-  const { pet: fed, gained, wasFull } = feed(data.pet, data.config.pet);
-  data.game.coinsSpent = (data.game.coinsSpent || 0) + cost;
-  const { pet: evolvedPet, evolved } = checkEvolution(fed, data.config.pet);
-  data.pet = evolvedPet;
-  save(data);
-  return { ok: true, pet: data.pet, evolved, gained, wasFull };
-}
-
-// ごちそう。コインは多めにかかるが、両ステータスが大きく回復し成長も大きい。
-export function treatPet() {
-  const data = load();
-  if (!data.pet) return { ok: false, reason: 'no-pet' };
-  const cost = data.config.pet.treatCost;
-  if (balance(data.game) < cost) return { ok: false, reason: 'not-enough', cost };
-  const { pet: treated, gained, wasFull } = treat(data.pet, data.config.pet);
-  data.game.coinsSpent = (data.game.coinsSpent || 0) + cost;
-  const { pet: evolvedPet, evolved } = checkEvolution(treated, data.config.pet);
-  data.pet = evolvedPet;
-  save(data);
-  return { ok: true, pet: data.pet, evolved, gained, wasFull };
-}
-
-// あそぶ（無料）。仲良し度が満タンのときは成長しない（無限成長を防ぐ）。
-export function playPet() {
-  const data = load();
-  if (!data.pet) return { ok: false, reason: 'no-pet' };
-  const { pet: played, counted, gained } = play(data.pet, data.config.pet);
-  if (!counted) return { ok: false, reason: 'full' };
-  const { pet: evolvedPet, evolved } = checkEvolution(played, data.config.pet);
-  data.pet = evolvedPet;
-  save(data);
-  return { ok: true, pet: data.pet, evolved, gained };
-}
-
-// うんちを1つ、コインを払って掃除する。
-export function cleanPetPoop() {
-  const data = load();
-  if (!data.pet) return { ok: false, reason: 'no-pet' };
-  const cost = data.config.pet.cleanCost;
-  if (balance(data.game) < cost) return { ok: false, reason: 'not-enough', cost };
-  const { pet: cleanedPet, cleaned: didClean, gained } = cleanPoop(data.pet, data.config.pet);
-  if (!didClean) return { ok: false, reason: 'clean' };
-  data.game.coinsSpent = (data.game.coinsSpent || 0) + cost;
-  const { pet: evolvedPet, evolved } = checkEvolution(cleanedPet, data.config.pet);
-  data.pet = evolvedPet;
-  save(data);
-  return { ok: true, pet: data.pet, evolved, gained };
-}
-
-export function graduatePet() {
-  const data = load();
-  if (!data.pet || data.pet.stage < 2) throw new Error('まだ卒業できません');
-  data.petAlbum.push({
-    species: data.pet.species,
-    form: data.pet.form,
-    matured: new Date().toISOString(),
-  });
-  data.pet = null;
-  save(data);
-  return { album: data.petAlbum };
-}
-
 // ---- リズムゲーム ----
 
 export function getRhythmView() {
@@ -1015,6 +882,7 @@ export function importData(obj) {
     completions: obj.completions,
     game: obj.game,
     shooter: obj.shooter,
+    // ペットは なくしたが、前の バックアップの 中身は 消さずに 持って おく
     pet: obj.pet ?? null,
     petAlbum: Array.isArray(obj.petAlbum) ? obj.petAlbum : [],
     iceCream: obj.iceCream && typeof obj.iceCream === 'object' ? obj.iceCream : { earned: 0, used: 0 },
