@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <meta name="theme-color" content="#6366f1" />
   <title>設定 | お手伝いクエスト</title>
+  <script>/* 見た目('a'/'b')を描く前に決める。本体は記録の theme */(function(){var t=localStorage.getItem('homework-quest:theme')==='a'?'a':'b';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='a'?'#1e1b4b':'#f97316';})();</script>
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -16,13 +17,13 @@
       <h1><span class="emoji">⚙️</span>設定</h1>
       <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
     </div>
-    <nav>
-      <a href="./index.html">今日</a>
-      <a href="./record.html">記録</a>
-      <a href="./game.html">ゲーム</a>
-      <a href="./parent.html" class="active">設定</a>
-    </nav>
   </header>
+  <nav class="tabbar" aria-label="ページ">
+    <a href="./index.html"><span class="ti">🏠</span>今日</a>
+    <a href="./record.html"><span class="ti">📅</span>記録</a>
+    <a href="./game.html"><span class="ti">🎮</span>ゲーム</a>
+    <a href="./parent.html" class="active" aria-current="page"><span class="ti">⚙️</span>設定</a>
+  </nav>
   <main class="app-main">
     <div class="add-bar">
       <button class="btn add-task-btn" id="open-form">＋ タスクを追加</button>
@@ -91,6 +92,21 @@
     <section class="panel">
       <h2>スポットタスク（今後の予定）</h2>
       <div id="spot-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>見た目</h2>
+      <p class="level-sub">タップすると すぐ切りかわります。いつでも もどせます。</p>
+      <div class="theme-pick" id="theme-pick">
+        <button type="button" class="theme-opt" data-theme-opt="a" aria-pressed="false">
+          <span class="theme-swatch sw-a"><i></i><i></i><i></i></span>
+          <span class="theme-name">A 夜の冒険</span>
+        </button>
+        <button type="button" class="theme-opt" data-theme-opt="b" aria-pressed="false">
+          <span class="theme-swatch sw-b"><i></i><i></i><i></i></span>
+          <span class="theme-name">B あかるいポップ</span>
+        </button>
+      </div>
     </section>
 
     <section class="panel">

@@ -1,8 +1,9 @@
 import {
   getChildren, getTasks, addTask, updateTask, deleteTask, updateChild,
-  exportData, importData, WEEKDAY_JP,
+  exportData, importData, getTheme, setTheme, WEEKDAY_JP,
 } from './store.js';
 import { todayStr } from './lib/dates.js';
+import { tileColor } from './lib/tile.js';
 
 // アイコンパレット（勉強・お手伝い・運動・生活・趣味など）。
 const TASK_ICONS = [
@@ -21,6 +22,26 @@ function init() {
   buildIconPicker();
   wireForm();
   wireBackup();
+  wireTheme();
+}
+
+// ---- 見た目（A 夜の冒険 / B あかるいポップ） ----
+
+const THEME_COLOR = { a: '#1e1b4b', b: '#f97316' };
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
+  document.querySelectorAll('[data-theme-opt]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.themeOpt === theme));
+  });
+}
+
+function wireTheme() {
+  document.querySelectorAll('[data-theme-opt]').forEach((b) => {
+    b.onclick = () => { if (setTheme(b.dataset.themeOpt)) applyTheme(b.dataset.themeOpt); };
+  });
+  applyTheme(getTheme());
 }
 
 function load() {
@@ -212,7 +233,7 @@ function taskRow(t) {
       : (t.days || []).map((d) => WEEKDAY_JP[d]).join('・');
   }
   row.innerHTML = `
-    <div class="icon">${t.icon || '⭐'}</div>
+    <div class="icon" style="--tile:${tileColor(t.id)}">${t.icon || '⭐'}</div>
     <div class="meta">
       <div class="name">${t.title}</div>
       <div class="sub">${schedule} ・ ${t.points}ポイント</div>
@@ -296,6 +317,7 @@ function wireBackup() {
       importData(JSON.parse(text));
       msg.textContent = '✅ 読み込みました';
       load();
+      applyTheme(getTheme());
     } catch (err) {
       console.error(err);
       msg.textContent = '⚠️ ' + (err.message || '読み込みに失敗しました');

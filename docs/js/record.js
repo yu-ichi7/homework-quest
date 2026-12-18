@@ -2,6 +2,7 @@ import {
   getChildren, getConfig, getStats, getIceCream, useIceCream, getTaskSummaries, WEEKDAY_JP,
 } from './store.js';
 import { flameTier } from './lib/streak.js';
+import { tileColor } from './lib/tile.js';
 
 const state = { children: [], selectedId: null };
 
@@ -65,7 +66,7 @@ function renderTaskSummaries() {
     else chips.push('<span class="t-total">まだ記録なし</span>');
 
     row.innerHTML = `
-      <div class="icon">${t.icon || '⭐'}</div>
+      <div class="icon" style="--tile:${tileColor(t.id)}">${t.icon || '⭐'}</div>
       <div class="meta">
         <div class="name">${t.title}</div>
         <div class="t-sub">${chips.join('')}</div>

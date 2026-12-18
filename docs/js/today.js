@@ -5,6 +5,7 @@ import {
 import { levelProgress } from './lib/levels.js';
 import { flameTier } from './lib/streak.js';
 import { todayStr, addDays, dayOfWeek } from './lib/dates.js';
+import { tileColor } from './lib/tile.js';
 
 // チェックし忘れをあとから直せるように、何日前まで遡れるか。
 const MAX_BACK_DAYS = 14;
@@ -108,7 +109,10 @@ function renderLevel() {
     ? `最高レベル！ 合計 ${child.xp} ポイント`
     : `あと ${prog.xpForNext} ポイントで レベル${prog.level + 1}`;
   document.getElementById('xp-fill').style.width = `${Math.round(prog.ratio * 100)}%`;
-  document.querySelector('.level-badge').style.background = child.color;
+  const badge = document.querySelector('.level-badge');
+  badge.style.background = child.color;
+  // 見た目 A では、メダルのまわりの輪で次のレベルまでの進みを見せる。
+  badge.style.setProperty('--p', String(Math.round(prog.ratio * 100)));
   // バッジは「記録」のページで見る。
 }
 
@@ -174,7 +178,7 @@ function taskCard(item) {
   const checkInner = item.doneCount > 0 ? `${item.doneCount}` : '';
 
   card.innerHTML = `
-    <div class="t-icon" title="履歴を見る">${item.icon || '⭐'}</div>
+    <div class="t-icon" title="履歴を見る" style="--tile:${tileColor(item.id)}">${item.icon || '⭐'}</div>
     <div class="t-body">
       <div class="t-title">${item.title}</div>
       ${subHtml(item)}
@@ -193,7 +197,7 @@ function taskCard(item) {
     undoBtn.onclick = (e) => { e.stopPropagation(); undoOne(item); };
   }
   // 回数をふやすのは右の〇だけ（カードの長押し=並び替えと取り違えないように）。
-  card.querySelector('.t-check').onclick = (e) => { e.stopPropagation(); tapTask(item); };
+  card.querySelector('.t-check').onclick = (e) => { e.stopPropagation(); tapTask(item, e.currentTarget); };
   card.addEventListener('contextmenu', (e) => e.preventDefault()); // 長押しでメニューを出さない
   card.addEventListener('selectstart', (e) => e.preventDefault()); // 長押しで文字を選ばない
   return card;
@@ -319,8 +323,9 @@ function endDrag(cancelled) {
 
 // 右の〇をタップするたびに1回ぶん記録する（何回でも）。
 // 過去の日を見ているときは、その日の記録として追加される。
-function tapTask(item) {
+function tapTask(item, fromEl) {
   try {
+    const from = fromEl?.getBoundingClientRect();
     const res = addCompletion({
       taskId: item.id,
       childId: state.selectedId,
@@ -328,11 +333,36 @@ function tapTask(item) {
     });
     updateChildInState(res.child);
     refresh();
+    if (from && res.coinsGained > 0) flyCoin(from);
     celebrate(res);
   } catch (err) {
     console.error(err);
     alert('エラーが発生しました。もう一度試してください。');
   }
+}
+
+// 押した〇から、ヘッダーのコインへ 🪙 を飛ばす（もらえたのが目で分かるように）。
+function flyCoin(from) {
+  const target = document.querySelector('.head-coin');
+  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const to = target.getBoundingClientRect();
+  const coin = document.createElement('div');
+  coin.className = 'fly-coin';
+  coin.textContent = '🪙';
+  coin.style.left = `${from.left + from.width / 2 - 12}px`;
+  coin.style.top = `${from.top + from.height / 2 - 14}px`;
+  document.body.appendChild(coin);
+  requestAnimationFrame(() => {
+    const dx = to.left + 10 - (from.left + from.width / 2 - 12);
+    const dy = to.top + 2 - (from.top + from.height / 2 - 14);
+    coin.style.transform = `translate(${dx}px, ${dy}px) scale(0.8)`;
+  });
+  setTimeout(() => {
+    coin.remove();
+    target.classList.remove('bump');
+    void target.offsetWidth; // 続けて押しても、毎回ぴょんと動くように
+    target.classList.add('bump');
+  }, 700);
 }
 
 // 1回ぶん戻す（誤タップの取り消し）。

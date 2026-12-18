@@ -72,3 +72,26 @@ test('コインの残りを返す', () => {
   store.addCompletion({ taskId: task.id, childId: child.id, date: '2026-12-19' });
   assert.equal(store.getCoinBalance(), before + task.points);
 });
+
+test('見た目: はじめは B。A に変えられ、変な値は入らない', () => {
+  assert.equal(store.getTheme(), 'b');
+  assert.equal(mem.get('homework-quest:theme'), 'b');
+  store.setTheme('a');
+  assert.equal(store.getTheme(), 'a');
+  assert.equal(mem.get('homework-quest:theme'), 'a');
+  store.setTheme('zzz');
+  assert.equal(store.getTheme(), 'a');
+});
+
+test('見た目: 古い記録(theme なし)は B になり、バックアップで引きつぐ', () => {
+  const old = store.exportData();
+  delete old.theme;
+  store.importData(old);
+  assert.equal(store.getTheme(), 'b');
+  store.setTheme('a');
+  const backup = JSON.parse(JSON.stringify(store.exportData()));
+  mem.clear();
+  store.importData(backup);
+  assert.equal(store.getTheme(), 'a');
+  assert.equal(mem.get('homework-quest:theme'), 'a');
+});

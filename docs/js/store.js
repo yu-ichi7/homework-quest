@@ -26,6 +26,11 @@ import {
 export const WEEKDAY_JP = ['日', '月', '火', '水', '木', '金', '土'];
 
 const KEY = 'homework-quest:data';
+// 見た目（'a' 夜の冒険 / 'b' あかるいポップ）。本体は data.theme。
+// ページを描く前に head の小さなスクリプトが読めるよう、同じ値をこのキーにも写しておく。
+const THEME_KEY = 'homework-quest:theme';
+export const THEMES = ['a', 'b'];
+export const DEFAULT_THEME = 'b';
 const DATA_VERSION = 2;
 
 function uuid() {
@@ -50,6 +55,7 @@ function seed() {
     iceCream: { earned: 0, used: 0 },
     login: { ...DEFAULT_LOGIN_STATE },
     ikimono: { sent: [] },
+    theme: DEFAULT_THEME,
     config: DEFAULT_CONFIG,
   };
 }
@@ -179,6 +185,8 @@ function ensureShape(data) {
     changed = true;
   }
 
+  if (!THEMES.includes(data.theme)) { data.theme = DEFAULT_THEME; changed = true; }
+
   if (data.version !== DATA_VERSION) { data.version = DATA_VERSION; changed = true; }
   return { data, changed };
 }
@@ -204,6 +212,7 @@ function load() {
 
 function save(data) {
   localStorage.setItem(KEY, JSON.stringify(data));
+  localStorage.setItem(THEME_KEY, THEMES.includes(data.theme) ? data.theme : DEFAULT_THEME);
   // ヘッダーのコイン表示（head-coin.js）に知らせる。テスト（node）では document が無い。
   globalThis.document?.dispatchEvent?.(new CustomEvent('hq-saved'));
 }
@@ -800,6 +809,21 @@ export function claimLoginBonus() {
   data.game.coinsEarned = (data.game.coinsEarned || 0) + reward.totalCoins;
   save(data);
   return { ok: true, streak, reward, longestStreak: data.login.longestStreak };
+}
+
+// ---- 見た目 ----
+
+export function getTheme() {
+  return load().theme;
+}
+
+// 変えたら true。知らない値は無視する。
+export function setTheme(theme) {
+  if (!THEMES.includes(theme)) return false;
+  const data = load();
+  data.theme = theme;
+  save(data);
+  return true;
 }
 
 // ---- コイン ----

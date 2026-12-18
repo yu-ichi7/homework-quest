@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <meta name="theme-color" content="#6366f1" />
   <title>ゲーム | お手伝いクエスト</title>
+  <script>/* 見た目('a'/'b')を描く前に決める。本体は記録の theme */(function(){var t=localStorage.getItem('homework-quest:theme')==='a'?'a':'b';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='a'?'#1e1b4b':'#f97316';})();</script>
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -16,13 +17,13 @@
       <h1><span class="emoji">🎮</span>ゲーム</h1>
       <a class="head-coin" href="./game.html" title="使えるコイン">🪙 <span id="head-coin">-</span></a>
     </div>
-    <nav>
-      <a href="./index.html">今日</a>
-      <a href="./record.html">記録</a>
-      <a href="./game.html" class="active">ゲーム</a>
-      <a href="./parent.html">設定</a>
-    </nav>
   </header>
+  <nav class="tabbar" aria-label="ページ">
+    <a href="./index.html"><span class="ti">🏠</span>今日</a>
+    <a href="./record.html"><span class="ti">📅</span>記録</a>
+    <a href="./game.html" class="active" aria-current="page"><span class="ti">🎮</span>ゲーム</a>
+    <a href="./parent.html"><span class="ti">⚙️</span>設定</a>
+  </nav>
   <main class="app-main">
 
     <div class="game-menu" id="game-menu">

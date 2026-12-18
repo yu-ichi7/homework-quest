@@ -1,22 +1,51 @@
 :root {
-  --bg: #f4f7fb;
+  /* 見た目 B（あかるいポップ）。はじめはこちら。A は いちばん下の [data-theme="a"] で上書きする */
+  --bg: #fff7ed;
   --card: #ffffff;
   --ink: #1f2937;
   --muted: #6b7280;
+  --muted2: #b6bdc8;
   --line: #e5e7eb;
-  --accent: #6366f1;
-  --accent-soft: #eef2ff;
+  --edge: #1f2937;
+  --accent: #f97316;
+  --accent-ink: #ffffff;
+  --accent-soft: #ffedd5;
+  --accent-text: #c2410c;
   --good: #22c55e;
   --good-soft: #dcfce7;
+  --good-ink: #166534;
   --warn: #f59e0b;
-  --shadow: 0 6px 20px rgba(31, 41, 55, 0.08);
-  --radius: 18px;
+  --gold-soft: #fef3c7;
+  --gold-ink: #92400e;
+  --danger-soft: #fee2e2;
+  --soft2: #f3f4f6;
+  --heat1: #d6efd9;
+  --heat2: #93d9a0;
+  --flame1-bg: #fff2dd;
+  --flame2-bg: #ffe6d5;
+  --flame3-bg: #ffe0e0;
+  --radius: 20px;
+  --card-border: 3px solid var(--edge);
+  --shadow: 0 5px 0 var(--edge);
+  --btn-border: 2px solid var(--edge);
+  --btn-shadow: 0 3px 0 var(--edge);
+  --head-bg: linear-gradient(135deg, #f97316, #ec4899);
+  --head-ink: #ffffff;
+  --tab-bg: #ffffff;
+  --tab-ink: #6b7280;
+  --tab-on-bg: #fde68a;
+  --tab-on-ink: #1f2937;
+  --tab-top: 3px solid var(--edge);
+  --bar-fill: repeating-linear-gradient(-45deg, #facc15 0 10px, #fbbf24 10px 20px);
+  --tabbar-h: 64px;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  /* 画面の下のタブに、いちばん下の中身が隠れないように */
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
   font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -24,40 +53,44 @@ body {
 }
 
 .app-header {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
+  background: var(--head-bg);
+  color: var(--head-ink);
   padding: 12px 16px;
   position: sticky;
   top: 0;
   z-index: 10;
 }
-.app-header h1 { margin: 0; font-size: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.app-header h1 { color: var(--head-ink); margin: 0; font-size: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 /* 使えるコインの のこり（どのページでも右上に出す） */
 .head-coin {
   flex: none; display: inline-flex; align-items: center; gap: 4px;
-  background: #fffbeb; border: 2px solid #fcd34d; color: #92400e;
+  background: var(--gold-soft); border: 2px solid #fcd34d; color: var(--gold-ink);
   font-weight: 800; font-size: 15px; padding: 4px 12px; border-radius: 999px;
   text-decoration: none; font-variant-numeric: tabular-nums;
 }
 .app-header h1 .emoji { margin-right: 6px; }
-.app-header nav { display: flex; gap: 8px; }
-.app-header nav a {
-  flex: 1;
-  text-align: center;
-  padding: 10px;
-  border-radius: 12px;
-  text-decoration: none;
-  color: var(--muted);
-  font-weight: 700;
-  background: var(--bg);
+/* 画面の下のタブ（親指で押しやすいように） */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--tab-bg); border-top: var(--tab-top);
 }
-.app-header nav a.active { color: #fff; background: var(--accent); }
+.tabbar a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 14px; text-decoration: none; color: var(--tab-ink);
+  font-size: 11px; font-weight: 800; border: 2px solid transparent;
+}
+.tabbar a .ti { font-size: 22px; line-height: 1; }
+.tabbar a.active { color: var(--tab-on-ink); background: var(--tab-on-bg); }
 
 .app-main { max-width: 720px; margin: 0 auto; padding: 16px; }
 
 .panel {
   background: var(--card);
+  border: var(--card-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 16px;
@@ -89,16 +122,16 @@ body {
 /* デイリーボーナス（受け取っていない日だけ出る） */
 .login-bonus {
   display: flex; align-items: center; gap: 14px; padding: 12px 16px;
-  border: 3px solid #f59e0b; background: linear-gradient(90deg, #fffbeb, var(--card));
+  border: 3px solid #f59e0b; background: linear-gradient(90deg, var(--gold-soft), var(--card));
 }
 .login-bonus[hidden] { display: none; }
 .login-text { flex: 1; min-width: 0; }
 .login-title { font-weight: 800; font-size: 16px; }
 .login-streak {
-  flex: none; font-weight: 800; font-size: 13px; color: #b45309;
-  background: #fffbeb; padding: 3px 10px; border-radius: 999px;
+  flex: none; font-weight: 800; font-size: 13px; color: var(--gold-ink);
+  background: var(--gold-soft); padding: 3px 10px; border-radius: 999px;
 }
-#login-msg { font-weight: 700; color: #b45309; margin: 2px 0 0; }
+#login-msg { font-weight: 700; color: var(--gold-ink); margin: 2px 0 0; }
 .gift-box {
   border: none; border-radius: 16px; color: #fff; flex: none;
   background: linear-gradient(145deg, #fcd34d, #f59e0b);
@@ -166,13 +199,13 @@ body {
 .level-name { font-size: 18px; font-weight: 800; }
 .level-sub { color: var(--muted); font-size: 13px; }
 .xpbar { height: 16px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-.xpbar > span { display: block; height: 100%; background: linear-gradient(90deg, #818cf8, #6366f1); border-radius: 999px; transition: width 0.5s; }
+.xpbar > span { display: block; height: 100%; background: var(--bar-fill); border-radius: 999px; transition: width 0.5s; }
 
 /* バッジ */
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .badge-chip {
   display: flex; align-items: center; gap: 6px;
-  background: var(--good-soft); color: #166534;
+  background: var(--good-soft); color: var(--good-ink);
   padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
 }
 .badge-chip.locked { background: var(--bg); color: #9ca3af; filter: grayscale(1); }
@@ -183,7 +216,7 @@ body {
 .day-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .day-nav h2 { flex: 1; margin: 0; text-align: center; font-size: 15px; }
 .day-arrow {
-  border: 2px solid var(--line); background: var(--card); color: var(--accent);
+  border: 2px solid var(--line); background: var(--card); color: var(--accent-text);
   width: 34px; height: 34px; border-radius: 10px; flex: none;
   font-size: 12px; font-family: inherit; cursor: pointer; padding: 0;
 }
@@ -192,15 +225,15 @@ body {
 #task-panel.viewing-past { border: 3px solid var(--warn); }
 .past-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: #fffbeb; border: 2px solid var(--warn); border-radius: 12px;
-  padding: 8px 10px; margin-bottom: 12px; font-size: 12px; font-weight: 700; color: #b45309;
+  background: var(--gold-soft); border: 2px solid var(--warn); border-radius: 12px;
+  padding: 8px 10px; margin-bottom: 12px; font-size: 12px; font-weight: 700; color: var(--gold-ink);
 }
 .past-banner[hidden] { display: none; }
 .past-banner .btn { flex: none; }
 
 .task-card {
   display: flex; align-items: center; gap: 10px;
-  border: 2px solid var(--line); border-radius: var(--radius);
+  border: var(--card-border); border-radius: var(--radius);
   padding: 10px 12px; background: var(--card);
   transition: transform 0.08s, background 0.2s, border-color 0.2s;
 }
@@ -209,7 +242,7 @@ body {
 .task-list.sorting .task-card { transition: transform 0.15s ease; }
 .task-list.sorting .task-card.dragging {
   position: relative; z-index: 5; transition: none;
-  border-color: var(--accent); box-shadow: 0 14px 30px rgba(31, 41, 55, 0.28);
+  border-color: var(--accent-text); box-shadow: 0 14px 30px rgba(31, 41, 55, 0.28);
 }
 .sort-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 .sort-hint[hidden] { display: none; }
@@ -242,19 +275,20 @@ body {
   margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.6;
 }
 .t-sub .t-pt { color: var(--warn); }
-.t-sub .t-today-count { color: var(--accent); }
+.t-sub .t-today-count { color: var(--accent-text); }
 .t-sub .t-week { color: #7c3aed; }
 .t-sub .t-week.met { color: var(--good); }
 .t-sub .t-total { color: var(--muted); }
 .t-sub .flame { border-radius: 999px; padding: 0 7px; }
-.t-sub .flame-1 { color: #d97706; background: #fff2dd; }
-.t-sub .flame-2 { color: #ea580c; background: #ffe6d5; }
-.t-sub .flame-3 { color: #dc2626; background: #ffe0e0; }
+.t-sub .flame-1 { color: #d97706; background: var(--flame1-bg); }
+.t-sub .flame-2 { color: #ea580c; background: var(--flame2-bg); }
+.t-sub .flame-3 { color: #dc2626; background: var(--flame3-bg); }
 
 /* 回数タスクの進捗（チェック丸に件数） */
 .task-card .t-check.count {
-  font-size: 14px; font-weight: 800; color: var(--accent); border-color: var(--accent);
+  font-size: 14px; font-weight: 800; color: var(--accent-text); border-color: var(--accent-text);
 }
+.task-card.done .t-check.count { color: #fff; border-color: var(--good); }
 /* 1回もどすボタン */
 .task-card .t-undo {
   border: none; background: transparent; color: #ef4444;
@@ -280,7 +314,8 @@ body {
 .modal h3 { margin: 8px 0; font-size: 22px; }
 .modal p { color: var(--muted); margin: 4px 0 18px; }
 .modal button, .btn {
-  border: none; background: var(--accent); color: #fff; font-weight: 800;
+  border: var(--btn-border); box-shadow: var(--btn-shadow);
+  background: var(--accent); color: var(--accent-ink); font-weight: 800; font-family: inherit;
   padding: 12px 20px; border-radius: 12px; font-size: 16px; cursor: pointer;
 }
 .btn.secondary { background: var(--bg); color: var(--ink); }
@@ -308,7 +343,7 @@ body {
 .days-pick input { display: none; }
 .days-pick input:checked + span,
 .days-pick label.on { }
-.days-pick label:has(input:checked) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.days-pick label:has(input:checked) { background: var(--accent); color: #fff; border-color: var(--accent-text); }
 
 .row { display: flex; gap: 10px; align-items: center; }
 .row > * { flex: 1; }
@@ -316,7 +351,7 @@ body {
 
 /* 設定：一覧を先に。入力欄は「＋ タスクを追加」で開く */
 .add-bar { margin-bottom: 16px; }
-.add-bar .level-sub { margin: 8px 0 0; text-align: center; font-weight: 700; color: #166534; }
+.add-bar .level-sub { margin: 8px 0 0; text-align: center; font-weight: 700; color: var(--good-ink); }
 .add-bar .level-sub:empty { display: none; }
 .add-task-btn { width: 100%; font-size: 17px; padding: 14px; }
 .add-task-btn[hidden] { display: none; }
@@ -353,7 +388,7 @@ body {
   border: 2px solid transparent; background: var(--bg); border-radius: 10px;
   width: 40px; height: 40px; font-size: 20px; cursor: pointer; padding: 0;
 }
-.icon-opt.active { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.05); }
+.icon-opt.active { border-color: var(--accent-text); background: var(--accent-soft); transform: scale(1.05); }
 .icon-free { font-size: 15px; }
 
 /* 親画面のタスク行 */
@@ -378,7 +413,7 @@ body {
   width: 32px; height: 32px; font-size: 15px; cursor: pointer;
   flex: none; padding: 0;
 }
-.row-icon-btn.danger { background: #fee2e2; }
+.row-icon-btn.danger { background: var(--danger-soft); }
 .row-icon-btn:active { transform: scale(0.9); }
 
 /* カレンダー */
@@ -390,26 +425,26 @@ body {
   font-size: 12px; position: relative; overflow: hidden;
 }
 .cal .cell.empty { background: transparent; padding: 0; } /* 「まだありません」用の .empty の余白を打ち消す */
-.cal .cell.done { background: var(--good-soft); color: #166534; font-weight: 800; }
+.cal .cell.done { background: var(--good-soft); color: var(--good-ink); font-weight: 800; }
 .cal .cell.today { outline: 3px solid var(--accent); }
 .cal .cell .pt { font-size: 10px; color: var(--warn); font-weight: 800; }
 
 /* タスク履歴ヒートマップ */
 .app-header h1 .back {
-  text-decoration: none; color: var(--accent); font-weight: 800; margin-right: 4px;
+  text-decoration: none; color: var(--head-ink); font-weight: 800; margin-right: 4px;
 }
 .hist-month { margin-bottom: 18px; }
 .hist-month-title {
   display: flex; justify-content: space-between; align-items: baseline;
   font-weight: 800; font-size: 14px; margin-bottom: 6px; color: var(--muted);
 }
-.hist-month-count { color: var(--accent); font-size: 15px; }
+.hist-month-count { color: var(--accent-text); font-size: 15px; }
 .hist-month-count.zero { color: var(--muted); font-weight: 700; }
-.cal .cell.scheduled { background: #eef1f6; color: #b6bdc8; }
-.cal .cell.heat-1 { background: #d6efd9; color: #166534; font-weight: 700; }
-.cal .cell.heat-2 { background: #93d9a0; color: #14532d; font-weight: 800; }
+.cal .cell.scheduled { background: var(--soft2); color: var(--muted2); }
+.cal .cell.heat-1 { background: var(--heat1); color: var(--good-ink); font-weight: 700; }
+.cal .cell.heat-2 { background: var(--heat2); color: var(--good-ink); font-weight: 800; }
 .cal .cell.heat-3 { background: #22c55e; color: #fff; font-weight: 800; }
-.cal .cell.heat-1 .pt, .cal .cell.heat-2 .pt { color: #166534; }
+.cal .cell.heat-1 .pt, .cal .cell.heat-2 .pt { color: var(--good-ink); }
 .cal .cell.heat-3 .pt { color: #eafff0; }
 
 /* 棒グラフ */
@@ -420,7 +455,7 @@ body {
   border-radius: 8px 8px 0 0; min-height: 3px; transition: height 0.4s;
 }
 .bars .bar-label { font-size: 11px; color: var(--muted); }
-.bars .bar-val { font-size: 11px; font-weight: 800; color: var(--accent); }
+.bars .bar-val { font-size: 11px; font-weight: 800; color: var(--accent-text); }
 
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .stat-grid.two { grid-template-columns: repeat(2, 1fr); margin-top: 10px; }
@@ -534,15 +569,15 @@ body {
   font-family: inherit; position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
-.stage-card.active { border-color: var(--accent); background: var(--accent-soft); }
+.stage-card.active { border-color: var(--accent-text); background: var(--accent-soft); }
 .stage-card.locked { opacity: 0.55; cursor: default; }
-.stage-card .stage-no { font-size: 10px; font-weight: 800; color: var(--accent); }
+.stage-card .stage-no { font-size: 10px; font-weight: 800; color: var(--accent-text); }
 .stage-card .stage-name { font-size: 12px; font-weight: 800; line-height: 1.2; }
 .stage-card .stage-boss { font-size: 9px; color: var(--muted); }
-.stage-card .stage-score { font-size: 9px; font-weight: 700; color: var(--accent); }
+.stage-card .stage-score { font-size: 9px; font-weight: 700; color: var(--accent-text); }
 .stage-card .stage-clear {
   position: absolute; top: 4px; right: 6px;
-  font-size: 9px; font-weight: 800; color: #166534;
+  font-size: 9px; font-weight: 800; color: var(--good-ink);
   background: var(--good-soft); border-radius: 999px; padding: 1px 6px;
 }
 
@@ -556,7 +591,7 @@ body {
 .ram-picker .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .ram-picker .stepper { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-.up-level { font-size: 12px; color: var(--accent); }
+.up-level { font-size: 12px; color: var(--accent-text); }
 
 .equip-row { display: flex; gap: 10px; }
 .equip-slot {
@@ -574,7 +609,7 @@ body {
 }
 .game-menu[hidden] { display: none; }
 .menu-card {
-  border: 3px solid var(--line); background: var(--card);
+  border: var(--card-border); background: var(--card);
   border-radius: var(--radius); padding: 18px 8px 12px; font-family: inherit;
   cursor: pointer; color: var(--ink); transition: transform 0.08s;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -587,7 +622,7 @@ body {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px;
   font-size: 12px; font-weight: 700; color: var(--muted); min-height: 22px;
 }
-.menu-card-info .mc-cost { background: #fffbeb; color: #92400e; padding: 2px 8px; border-radius: 999px; }
+.menu-card-info .mc-cost { background: var(--gold-soft); color: var(--gold-ink); padding: 2px 8px; border-radius: 999px; }
 .menu-card-info .mc-rec { padding: 2px 0; }
 
 /* リズムゲーム */
@@ -602,14 +637,14 @@ body {
 .ka-label { color: #2563eb; }
 
 .back-to-menu {
-  border: none; background: none; color: var(--accent); font-weight: 700;
+  border: none; background: none; color: var(--accent-text); font-weight: 700;
   font-size: 13px; padding: 4px 0 12px; cursor: pointer; font-family: inherit;
 }
 
 /* いきもの(いきものゲームへ おくる) */
 #ikimono-sent .task-row .name { font-size: 15px; }
 #ikimono-sent .task-row .btn { white-space: nowrap; }
-#ikimono-open-link { color: var(--accent); font-weight: 700; }
+#ikimono-open-link { color: var(--accent-text); font-weight: 700; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
 /* バトル */
@@ -621,3 +656,130 @@ body {
 .battle-hp { flex: 1; }
 .battle-hp-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 .xpbar > span.danger { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+/* ===== 見た目の共通の形（A・B どちらも） ===== */
+.btn:active, .modal button:active { transform: translateY(2px); box-shadow: none; }
+/* タスクのアイコンは、同じ形の枠にそろえる（色は見た目ごと） */
+.task-card .t-icon, .task-row .icon {
+  width: 42px; height: 42px; flex: none; font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+}
+.task-card .t-icon { font-size: 24px; }
+/* タスクを終えたとき、右上のコインへ飛ぶ 🪙 */
+.fly-coin {
+  position: fixed; z-index: 60; font-size: 24px; pointer-events: none;
+  transition: transform 0.7s cubic-bezier(.5, -0.3, .6, 1), opacity 0.7s;
+}
+.head-coin.bump { animation: coin-bump 0.35s; }
+@keyframes coin-bump { 50% { transform: scale(1.25); } }
+
+/* ===== 見た目 B：あかるいポップ（太い黒ぶち・はっきりした影） ===== */
+[data-theme="b"] .app-header h1 { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+[data-theme="b"] .head-coin {
+  background: #fff; color: var(--ink); border: 3px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+}
+[data-theme="b"] .tabbar a.active { border-color: var(--edge); }
+[data-theme="b"] .level-badge { border: 3px solid var(--edge); }
+[data-theme="b"] .xpbar { border: 3px solid var(--edge); background: var(--soft2); }
+[data-theme="b"] .login-streak, [data-theme="b"] .login-bonus .gift-box { border: 2px solid var(--edge); }
+[data-theme="b"] .login-bonus { background: var(--gold-soft); border: var(--card-border); }
+[data-theme="b"] .task-card { box-shadow: 0 4px 0 var(--edge); margin-bottom: 4px; }
+[data-theme="b"] .task-card .t-icon, [data-theme="b"] .task-row .icon {
+  border-radius: 50%; border: 3px solid var(--edge); background: var(--tile, #fde68a);
+}
+[data-theme="b"] .task-card .t-check {
+  width: 44px; height: 44px; border: 3px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+}
+[data-theme="b"] .task-card .t-check.count { color: var(--ink); }
+[data-theme="b"] .task-card.done .t-check { border-color: var(--edge); }
+[data-theme="b"] .menu-card-info .mc-cost { border: 2px solid var(--edge); }
+[data-theme="b"] .stat { border: 2px solid var(--edge); background: #fff; }
+[data-theme="b"] .badge-chip { border: 2px solid var(--edge); }
+[data-theme="b"] .badge-chip.locked { border-color: var(--line); }
+
+/* ===== 見た目 A：夜の冒険（濃い紺と金） ===== */
+[data-theme="a"] {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --ink: #e5e7eb;
+  --muted: #94a3b8;
+  --muted2: #475569;
+  --line: #334155;
+  --edge: #334155;
+  --accent: #6366f1;
+  --accent-ink: #ffffff;
+  --accent-soft: #312e81;
+  --accent-text: #a5b4fc;
+  --good: #22c55e;
+  --good-soft: #14281f;
+  --good-ink: #86efac;
+  --warn: #fbbf24;
+  --gold-soft: #422006;
+  --gold-ink: #fde68a;
+  --danger-soft: #450a0a;
+  --soft2: #172033;
+  --heat1: #14532d;
+  --heat2: #15803d;
+  --flame1-bg: #431407;
+  --flame2-bg: #4a1d0a;
+  --flame3-bg: #4c0519;
+  --radius: 18px;
+  --card-border: 1px solid #334155;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --btn-border: 0;
+  --btn-shadow: none;
+  --head-bg: linear-gradient(180deg, #1e1b4b, #0f172a);
+  --head-ink: #fde68a;
+  --tab-bg: #020617;
+  --tab-ink: #64748b;
+  --tab-on-bg: #1e1b4b;
+  --tab-on-ink: #fde68a;
+  --tab-top: 1px solid #1e293b;
+  --bar-fill: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+[data-theme="a"] .app-header h1 { letter-spacing: 0.04em; text-shadow: 0 2px 0 #78350f; }
+[data-theme="a"] .head-coin { background: #1f2937; border-color: #f59e0b; color: #fde68a; }
+/* レベルは金のメダル。まわりの輪が次のレベルまでの進み（--p は today.js が入れる） */
+[data-theme="a"] .hero { background: linear-gradient(135deg, #312e81, #1e293b); border-color: #4338ca; }
+[data-theme="a"] .hero .level-badge {
+  width: 72px; height: 72px; min-width: 72px; border-radius: 50%; color: #451a03;
+  background:
+    radial-gradient(circle, #fde68a 0, #f59e0b 24px, #d97706 27px, transparent 28px),
+    conic-gradient(#fbbf24 calc(var(--p, 0) * 1%), #334155 0) !important;
+}
+[data-theme="a"] .hero .xpbar { display: none; }
+[data-theme="a"] .hero .level-name { color: #fff; }
+[data-theme="a"] .login-streak { background: #431407; color: #fdba74; }
+[data-theme="a"] .login-bonus { background: linear-gradient(90deg, #78350f, #1e293b); border: 2px solid #f59e0b; }
+[data-theme="a"] .login-bonus .login-title { color: #fde68a; }
+[data-theme="a"] #login-msg { color: #fed7aa; }
+[data-theme="a"] .task-card { border-left: 5px solid var(--accent); }
+[data-theme="a"] .task-card.done { border-color: #14532d; border-left-color: var(--good); }
+[data-theme="a"] .task-card .t-icon, [data-theme="a"] .task-row .icon { border-radius: 12px; background: #0f172a; }
+[data-theme="a"] .task-card .t-check { width: 42px; height: 42px; border-radius: 12px; border-color: #475569; }
+[data-theme="a"] .panel h2, [data-theme="a"] .day-nav h2 { color: #fde68a; }
+[data-theme="a"] .menu-card-info .mc-cost { background: #422006; color: #fde68a; }
+[data-theme="a"] .badge-chip { background: #14281f; color: #86efac; }
+[data-theme="a"] .badge-chip.locked { background: #0f172a; color: #64748b; }
+[data-theme="a"] .t-sub .t-week { color: #c4b5fd; }
+
+/* 設定：見た目を選ぶ */
+.theme-pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+.theme-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px;
+  border: 3px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink);
+  font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; min-width: 0;
+}
+.theme-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.theme-opt[aria-pressed="true"] .theme-name::before { content: '✓ '; }
+.theme-swatch { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 64px; border-radius: 10px; padding: 6px; overflow: hidden; }
+.theme-swatch i { display: block; border-radius: 6px; flex: 1; }
+.sw-a { background: #0f172a; }
+.sw-a i:nth-child(1) { background: linear-gradient(90deg, #312e81, #1e293b); flex: 0 0 14px; }
+.sw-a i:nth-child(2) { background: #1e293b; border-left: 4px solid #6366f1; }
+.sw-a i:nth-child(3) { background: #fbbf24; flex: 0 0 8px; width: 60%; }
+.sw-b { background: #fff7ed; border: 2px solid #1f2937; }
+.sw-b i:nth-child(1) { background: linear-gradient(135deg, #f97316, #ec4899); flex: 0 0 14px; }
+.sw-b i:nth-child(2) { background: #fff; border: 2px solid #1f2937; box-shadow: 0 2px 0 #1f2937; }
+.sw-b i:nth-child(3) { background: #facc15; border: 2px solid #1f2937; flex: 0 0 8px; width: 60%; }

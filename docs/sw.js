@@ -2,7 +2,7 @@
 // オンライン時は常にネットワークから最新を取得してキャッシュを更新し、
 // 圏外のときだけキャッシュから返す（一度開いたページはオフラインでも開ける）。
 
-const CACHE = 'homework-quest-v39';
+const CACHE = 'homework-quest-v40';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
