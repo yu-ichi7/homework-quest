@@ -25,7 +25,7 @@ function init() {
   wireTheme();
 }
 
-// ---- 見た目（A 夜の冒険 / B あかるいポップ） ----
+// ---- 見た目（A 夜の冒険 / B 明るいポップ） ----
 
 const THEME_COLOR = { a: '#1e1b4b', b: '#f97316' };
 
@@ -113,6 +113,15 @@ function wireForm() {
   document.getElementById('f-add').onclick = handleSubmitTask;
   document.getElementById('f-cancel').onclick = exitEditMode;
   document.getElementById('open-form').onclick = () => { exitEditMode(); openForm(); };
+  // 削除は 編集の 中だけに 置く(一覧の 行で 押しまちがえないように)。
+  document.getElementById('f-delete').onclick = () => {
+    const t = state.tasks.find((x) => x.id === state.editingId);
+    if (!t || !confirm(`「${t.title}」を削除しますか？`)) return;
+    exitEditMode();
+    deleteTask(t.id);
+    load();
+    document.getElementById('list-msg').textContent = `🗑 「${t.title}」を削除しました`;
+  };
 }
 
 // 入力欄は ふだんは しまっておき、「＋ タスクを追加」か ✏️ で開く。
@@ -175,6 +184,7 @@ function enterEditMode(task) {
   state.editingId = task.id;
   document.getElementById('f-heading').textContent = 'タスクを編集';
   document.getElementById('f-add').textContent = '更新する';
+  document.getElementById('f-delete').hidden = false;
   openForm();
   document.getElementById('f-title').value = task.title;
   setIcon(task.icon || '📚');
@@ -198,6 +208,7 @@ function exitEditMode() {
   state.editingId = null;
   document.getElementById('f-heading').textContent = 'タスクを追加';
   document.getElementById('f-add').textContent = '追加する';
+  document.getElementById('f-delete').hidden = true;
   closeForm();
   document.getElementById('f-title').value = '';
   setIcon('📚');
@@ -215,11 +226,11 @@ function renderTaskLists() {
   const routines = state.tasks.filter((t) => t.kind === 'routine');
   const spots = state.tasks.filter((t) => t.kind === 'spot');
   document.getElementById('routine-list').innerHTML = routines.length
-    ? '' : '<div class="empty">まだありません</div>';
+    ? '' : '<div class="empty">まだありません。<br>「＋ タスクを追加」から、<br>毎週くり返すタスクを入れられます。</div>';
   routines.forEach((t) => document.getElementById('routine-list').appendChild(taskRow(t)));
 
   document.getElementById('spot-list').innerHTML = spots.length
-    ? '' : '<div class="empty">まだありません</div>';
+    ? '' : '<div class="empty">まだありません。<br>「＋ タスクを追加」で<br>種類を「スポット」にすると、<br>1回だけのタスクを入れられます。</div>';
   spots.forEach((t) => document.getElementById('spot-list').appendChild(taskRow(t)));
 }
 
@@ -236,7 +247,7 @@ function taskRow(t) {
     <div class="icon" style="--tile:${tileColor(t.id)}">${t.icon || '⭐'}</div>
     <div class="meta">
       <div class="name">${t.title}</div>
-      <div class="sub">${schedule} ・ ${t.points}ポイント</div>
+      <div class="sub"><span>${schedule}</span><span>${t.points}ポイント</span></div>
     </div>`;
   const hist = document.createElement('button');
   hist.className = 'row-icon-btn';
@@ -250,17 +261,6 @@ function taskRow(t) {
   edit.title = '編集';
   edit.onclick = () => enterEditMode(t);
   row.appendChild(edit);
-  const del = document.createElement('button');
-  del.className = 'row-icon-btn danger';
-  del.textContent = '🗑';
-  del.title = '削除';
-  del.onclick = () => {
-    if (!confirm(`「${t.title}」を削除しますか？`)) return;
-    if (state.editingId === t.id) exitEditMode();
-    deleteTask(t.id);
-    load();
-  };
-  row.appendChild(del);
   return row;
 }
 

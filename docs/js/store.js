@@ -26,7 +26,7 @@ import {
 export const WEEKDAY_JP = ['日', '月', '火', '水', '木', '金', '土'];
 
 const KEY = 'homework-quest:data';
-// 見た目（'a' 夜の冒険 / 'b' あかるいポップ）。本体は data.theme。
+// 見た目（'a' 夜の冒険 / 'b' 明るいポップ）。本体は data.theme。
 // ページを描く前に head の小さなスクリプトが読めるよう、同じ値をこのキーにも写しておく。
 const THEME_KEY = 'homework-quest:theme';
 export const THEMES = ['a', 'b'];

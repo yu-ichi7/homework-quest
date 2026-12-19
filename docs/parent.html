@@ -82,6 +82,7 @@
         <button class="btn secondary" id="f-cancel">やめる</button>
       </div>
       <p id="f-msg" class="level-sub"></p>
+      <button type="button" class="btn danger-text" id="f-delete" hidden>🗑 このタスクを削除する</button>
     </section>
 
     <section class="panel">
@@ -96,7 +97,7 @@
 
     <section class="panel">
       <h2>見た目</h2>
-      <p class="level-sub">タップすると すぐ切りかわります。いつでも もどせます。</p>
+      <p class="level-sub phrase">タップすると、<wbr>すぐに切りかわります。<wbr>いつでも<wbr>元にもどせます。</p>
       <div class="theme-pick" id="theme-pick">
         <button type="button" class="theme-opt" data-theme-opt="a" aria-pressed="false">
           <span class="theme-swatch sw-a"><i></i><i></i><i></i></span>
@@ -104,7 +105,7 @@
         </button>
         <button type="button" class="theme-opt" data-theme-opt="b" aria-pressed="false">
           <span class="theme-swatch sw-b"><i></i><i></i><i></i></span>
-          <span class="theme-name">B あかるいポップ</span>
+          <span class="theme-name">B 明るいポップ</span>
         </button>
       </div>
     </section>
@@ -116,10 +117,7 @@
 
     <section class="panel">
       <h2>データのバックアップ</h2>
-      <p class="level-sub">
-        記録はこの端末の中に保存されています。端末を変えるときや、
-        念のための保存に「書き出し」を使ってください。
-      </p>
+      <p class="level-sub phrase">記録は、<wbr>このスマホ<wbr>（タブレット）の<wbr>中だけに<wbr>保存されています。<wbr>機種を変えるときや、<wbr>念のための保存に<wbr>「書き出し」を<wbr>使ってください。</p>
       <div class="btn-stack">
         <button class="btn" id="backup-export">📤 書き出し（保存）</button>
         <button class="btn secondary" id="backup-import">📥 読み込み（復元）</button>
