@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SALT, SENT_KEEP, giftSum, makeGift, giftUrl, ikimonoBase,
+  SALT, SENT_KEEP, giftSum, makeGift, giftUrl, giftCode, openUrl, ikimonoBase,
 } from '../docs/js/lib/gift.js';
 
 test('合いことばと残す件数', () => {
@@ -50,4 +50,12 @@ test('ikimonoBase: 手元では localhost:5200、ほかは公開先', () => {
   assert.equal(ikimonoBase('127.0.0.1'), 'http://localhost:5200/');
   assert.equal(ikimonoBase('yu-ichi7.github.io'), 'https://ikimono-game.netlify.app/');
   assert.equal(ikimonoBase(''), 'https://ikimono-game.netlify.app/');
+});
+
+test('giftCode: 金額-id-sum(いきものゲームの findGiftCode が 読む 形)', () => {
+  assert.equal(giftCode({ id: 'abcd1234', amount: 50, sum: '4cht9c' }), '50-abcd1234-4cht9c');
+});
+
+test('openUrl: おくらずに ひらく リンクは #from=otetsudai', () => {
+  assert.equal(openUrl('https://ikimono-game.netlify.app/'), 'https://ikimono-game.netlify.app/#from=otetsudai');
 });

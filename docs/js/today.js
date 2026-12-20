@@ -30,6 +30,13 @@ function init() {
   wireSortGestures();
   renderLoginBonus();
   refresh();
+  autoClaimLoginBonus();
+  // 開きっぱなしで日をまたいだときも、戻ってきたら受け取る。
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    renderLoginBonus();
+    autoClaimLoginBonus();
+  });
 }
 
 // ---- 日付の移動（チェックし忘れをあとから直すため） ----
@@ -61,8 +68,13 @@ function renderLoginBonus() {
   document.getElementById('login-panel').hidden = !view.claimable;
   document.getElementById('login-claim-btn').disabled = false;
   document.getElementById('login-msg').textContent = view.streak > 1
-    ? `タップして受け取ろう！ 🔥${view.streak}日目`
-    : 'タップして受け取ろう！';
+    ? `🔥${view.streak}日目のボーナス！`
+    : '今日のボーナス！';
+}
+
+// 開いたら、タップしなくても受け取る（箱がゆれてから、お知らせが出る）。
+function autoClaimLoginBonus() {
+  if (getLoginBonusView().claimable) handleClaimLoginBonus();
 }
 
 let claimingLoginBonus = false;
@@ -83,7 +95,9 @@ function handleClaimLoginBonus() {
     if (r.gotBonus) text += `\nおまけ当たり！ 🪙+${r.bonusCoins}`;
     if (r.isMilestone) text += `\n${res.streak}日達成ボーナス！ 🪙+${r.milestoneCoins}`;
     const emoji = r.isMilestone ? '🎉' : (r.gotBonus ? '✨' : '🎁');
-    showModal(emoji, 'デイリーボーナス！', text);
+    // ほかのお知らせが出ているときは、その次に見せる。
+    if (!document.getElementById('modal').hidden) modalQueue.push([emoji, 'デイリーボーナス！', text]);
+    else showModal(emoji, 'デイリーボーナス！', text);
   }, 550);
 }
 

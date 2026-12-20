@@ -28,8 +28,18 @@ export function makeGift(amount, rnd = Math.random) {
   return { id, amount, sum: giftSum(amount, id) };
 }
 
+// あいことば(コピーして いきものゲームの「ほしを うけとる」に はりつける)。リンクの #gift= の あとと 同じ。
+export function giftCode(gift) {
+  return `${gift.amount}-${gift.id}-${gift.sum}`;
+}
+
 export function giftUrl(base, gift) {
-  return `${base}#gift=${gift.amount}-${gift.id}-${gift.sum}`;
+  return `${base}#gift=${giftCode(gift)}`;
+}
+
+// おくらずに ひらく リンク。いきものゲームは これを 見て、きろくが ない ときに 案内を 出す。
+export function openUrl(base) {
+  return `${base}#from=otetsudai`;
 }
 
 // 手元(localhost)で 動かして いる ときは 手元の いきものゲームへ、ふだんは 公開先へ。

@@ -1,5 +1,7 @@
 // 「いきもの」タブ。コインを ほしに かえて、いきものゲームへ おくる。
-// 送る ところ(コインを へらす・しるしを 作る)は store.js の sendToIkimono。ここは 画面だけ。
+// 送る ところ(コインを へらす・あいことばを 作る)は store.js の sendToIkimono。ここは 画面だけ。
+// おくったら いきものゲームへ 飛ばずに、あいことばを 見せて コピーして もらう
+// (リンクで ひらくと、ホームの アイコンとは べつの きろくの ない 画面に なる ことが あるため)。
 
 import { getIkimonoView, sendToIkimono } from './store.js';
 
@@ -22,6 +24,35 @@ function fmtDate(iso) {
   if (Number.isNaN(d.getTime())) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// クリップボードに 書く。つかえない ときは 選んだ 文字を コピーする 古い やりかたで。
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
+
+// ボタンの 字を しばらく「コピーした！」に かえる。
+async function copyWithFeedback(btn, text) {
+  const label = btn.dataset.label || btn.textContent;
+  btn.dataset.label = label;
+  const ok = await copyText(text);
+  btn.textContent = ok ? '✅ コピーした！' : 'コピーできなかったよ';
+  setTimeout(() => { btn.textContent = label; }, 2000);
 }
 
 function render() {
@@ -56,14 +87,17 @@ function render() {
     const sub = document.createElement('div');
     sub.className = 'sub';
     sub.textContent = `🪙 ${s.amount}まい ・ ${fmtDate(s.at)}`;
-    meta.append(name, sub);
-    const link = document.createElement('a');
-    link.className = 'btn small secondary';
-    link.href = s.url;
-    link.textContent = 'もう いちど ひらく';
-    link.style.textDecoration = 'none';
-    link.style.flex = 'none';
-    row.append(meta, link);
+    const code = document.createElement('div');
+    code.className = 'sub ikimono-row-code';
+    code.textContent = s.code;
+    meta.append(name, sub, code);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn small secondary';
+    btn.textContent = 'コピー';
+    btn.style.flex = 'none';
+    btn.onclick = () => copyWithFeedback(btn, s.code);
+    row.append(meta, btn);
     list.appendChild(row);
   }
 }
@@ -71,14 +105,19 @@ function render() {
 function handleSend() {
   const msg = document.getElementById('ikimono-msg');
   msg.textContent = '';
-  if (!confirm(`コイン ${amount}まいを ほし ${amount}こに かえて、いきものゲームを ひらくよ。\nいいかな？`)) return;
+  if (!confirm(`コイン ${amount}まいを ほし ${amount}こに かえるよ。\nいいかな？`)) return;
   const res = sendToIkimono(amount);
   if (!res.ok) {
     msg.textContent = res.reason === 'not-enough' ? '🪙が たりないよ' : 'おくれない かずだよ';
     render();
     return;
   }
-  location.assign(res.url);
+  render();
+  document.getElementById('ikimono-ready-amount').textContent = res.gift.amount;
+  document.getElementById('ikimono-code').textContent = res.code;
+  const ready = document.getElementById('ikimono-ready');
+  ready.hidden = false;
+  ready.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function init() {
@@ -91,6 +130,8 @@ function init() {
     render();
   };
   document.getElementById('ikimono-send-btn').onclick = handleSend;
+  const copyBtn = document.getElementById('ikimono-copy-btn');
+  copyBtn.onclick = () => copyWithFeedback(copyBtn, document.getElementById('ikimono-code').textContent);
   // タブを ひらく たびに、コインと 記録を 読みなおす。
   document.addEventListener('game-tab-changed', (e) => {
     if (e.detail.tab === 'ikimono') render();

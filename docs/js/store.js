@@ -17,7 +17,7 @@ import { isWeekly, weekCount, weekStart, ALL_DAYS } from './lib/weekly.js';
 import { todayStr, addDays } from './lib/dates.js';
 import { balance } from './lib/game.js';
 import {
-  SENT_KEEP, makeGift, giftSum, giftUrl, ikimonoBase,
+  SENT_KEEP, makeGift, giftSum, giftUrl, giftCode, openUrl, ikimonoBase,
 } from './lib/gift.js';
 import {
   planeStats, nextUpgradeCost, maxUpgradeLevel, isStageUnlocked,
@@ -731,8 +731,10 @@ export function finishRhythmRun({ songIndex = 0, score = 0, fullCombo = false } 
 }
 
 // ---- いきものゲームへ おくる ----
-// コインを 1コイン＝1ほし で 両替して、しるし付きの リンクで いきものゲームを 開く。
-// 受け取りは いきものゲーム側で、同じ id は 2回 足さない(だから「もう いちど ひらく」は 何度 おしても 安全)。
+// コインを 1コイン＝1ほし で 両替して、「あいことば」(しるし)を 作る。
+// リンクで ひらくと ホームの アイコンとは べつの 場所(きろくの ない ところ)で ひらく ことが あるので、
+// あいことばを コピーして、アイコンから ひらいた いきものゲームの「ほしを うけとる」に はりつけて もらう。
+// 受け取りは いきものゲーム側で、同じ id は 2回 足さない(だから 何度 コピーしても 安全)。
 
 export const IKIMONO_MIN = 10;
 export const IKIMONO_MAX = 1000;
@@ -745,19 +747,17 @@ function ikimonoBaseHere() {
 export function getIkimonoView() {
   const data = load();
   const base = ikimonoBaseHere();
-  const sent = [...data.ikimono.sent].reverse().map((s) => ({
-    id: s.id,
-    amount: s.amount,
-    at: s.at,
-    url: giftUrl(base, { id: s.id, amount: s.amount, sum: giftSum(s.amount, s.id) }),
-  }));
+  const sent = [...data.ikimono.sent].reverse().map((s) => {
+    const gift = { id: s.id, amount: s.amount, sum: giftSum(s.amount, s.id) };
+    return { id: s.id, amount: s.amount, at: s.at, code: giftCode(gift), url: giftUrl(base, gift) };
+  });
   return {
     coins: balance(data.game),
     min: IKIMONO_MIN,
     max: IKIMONO_MAX,
     step: IKIMONO_STEP,
     sent,
-    openUrl: base,
+    openUrl: openUrl(base),
   };
 }
 
@@ -776,7 +776,7 @@ export function sendToIkimono(amount) {
     data.ikimono.sent = data.ikimono.sent.slice(-SENT_KEEP);
   }
   save(data);
-  return { ok: true, url: giftUrl(ikimonoBaseHere(), gift), gift };
+  return { ok: true, url: giftUrl(ikimonoBaseHere(), gift), code: giftCode(gift), gift };
 }
 
 // ---- デイリーボーナス ----

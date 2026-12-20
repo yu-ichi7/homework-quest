@@ -179,15 +179,31 @@
           </div>
         </div>
         <button class="btn" id="ikimono-send-btn" style="width:100%; margin-top:12px">ほしに かえて おくる</button>
-        <p class="play-hint">おくると、いきものゲームが ひらいて、ほしが とどくよ。<br>
+        <p class="play-hint">おくると「あいことば」が できるよ。<br>
           おくった コインは もとに もどせないよ。</p>
         <p id="ikimono-msg" class="level-sub"></p>
-        <p class="play-hint"><a id="ikimono-open-link" href="#">いきものゲームを ひらく（おくらない）</a></p>
+        <!-- おくった あと だけ 出す -->
+        <div class="ikimono-ready" id="ikimono-ready" hidden>
+          <div class="ikimono-ready-title">⭐ <span id="ikimono-ready-amount">0</span>こ の あいことば</div>
+          <div class="ikimono-code" id="ikimono-code"></div>
+          <button class="btn" id="ikimono-copy-btn" type="button">📋 コピーする</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>うけとりかた</h2>
+        <ol class="ikimono-steps">
+          <li>あいことばを「コピーする」</li>
+          <li>ホーム画面の いきものゲームの アイコンから ひらく</li>
+          <li>メニュー（または 街の 店）の「⭐ お手伝いの ほしを うけとる」を おす</li>
+        </ol>
+        <p class="play-hint"><a id="ikimono-open-link" href="#" target="_blank" rel="noopener">いきものゲームを ひらく</a><br>
+          ここから ひらくと、きろくの ない 画面に なる ことが あるよ。そのときは、ホーム画面の アイコンから ひらいてね。</p>
       </section>
 
       <section class="panel">
         <h2>さいきん おくった もの</h2>
-        <p class="level-sub">ひらけなかった ときは「もう いちど ひらく」を おしてね。ほしは 1回ぶんしか ふえないよ。</p>
+        <p class="level-sub">まだ うけとって いない ときは「コピー」して、いきものゲームで うけとってね。ほしは 1回ぶんしか ふえないよ。</p>
         <div id="ikimono-sent"></div>
       </section>
     </div>
